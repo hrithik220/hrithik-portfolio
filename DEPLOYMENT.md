@@ -1,7 +1,8 @@
 # Deploying the portfolio
 
-The work is committed on the `feature/product-showcase-refinement` branch, which builds on
-`feature/premium-upgrade` and `feature/redesign-portfolio`.
+The work is committed on the `feature/final-polish-refinement` branch, which builds on
+`feature/product-showcase-refinement`, `feature/premium-upgrade` and
+`feature/redesign-portfolio`.
 **Your production site has not been touched** — `hrithiksilawat.vercel.app` is still
 serving the original build (62,900 bytes, verified).
 
@@ -19,11 +20,11 @@ about a minute.
 1. Push this branch to GitHub:
    ```bash
    git remote add origin https://github.com/hrithik220/hrithik-portfolio.git
-   git push -u origin feature/product-showcase-refinement
+   git push -u origin feature/final-polish-refinement
    ```
 2. In the Vercel dashboard, open your existing project → **Settings → Git** →
    confirm the repository is connected, and make sure the branch
-   `feature/product-showcase-refinement` is included in the deployment trigger rules
+   `feature/final-polish-refinement` is included in the deployment trigger rules
    (Production Branch stays on `main`).
 3. Push the branch, or press **Redeploy**. Vercel automatically creates a
    **Preview Deployment** for any non-production branch.
@@ -68,7 +69,7 @@ To merge the work into `main` instead:
 
 ```bash
 git checkout main
-git merge feature/product-showcase-refinement
+git merge feature/final-polish-refinement
 git push origin main
 ```
 
@@ -82,6 +83,7 @@ git push origin main
 | `assets/css/styles.css` | Design system: tokens, layout, components, motion, responsive rules |
 | `assets/css/showcase.css` | Product-showcase system: browser frames, phone mockups, layered compositions |
 | `assets/css/editorial.css` | Editorial layouts: hero proof band, about, skills index, contact panel |
+| `assets/css/background.css` | Ambient brand field: drifting green/gold/orange light behind the content |
 | `assets/js/main.js` | Theme, navigation, scrollspy, motion engine, contact form |
 | `assets/js/config.js` | Runtime config — the Web3Forms relay key |
 | `assets/images/` | Optimised project, lab and profile imagery |

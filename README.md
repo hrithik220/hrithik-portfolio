@@ -16,6 +16,7 @@ assets/
   css/styles.css        design system: tokens, layout, components, motion, responsive rules
   css/showcase.css      product showcases: browser frames, phone mockups, layered compositions
   css/editorial.css     editorial layouts: hero proof band, about, skills index, contact panel
+  css/background.css    ambient brand field: drifting green/gold/orange light behind the content
   js/main.js            theme, navigation, scrollspy, motion engine, contact form
   js/config.js          runtime configuration (Web3Forms relay key)
   images/               optimised project, thesis and profile imagery
