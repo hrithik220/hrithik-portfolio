@@ -1,0 +1,18 @@
+{
+  "name": "hrithik-portfolio",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Portfolio of Hrithik Silawat — Software Engineer. Static site: full-stack platforms, applied deep learning research and embedded systems.",
+  "author": "Hrithik Silawat",
+  "license": "MIT",
+  "scripts": {
+    "dev": "node .dev-tools/serve.js 8899",
+    "verify:responsive": "node .dev-tools/verify-responsive.js http://127.0.0.1:8899/",
+    "verify:behaviour": "node .dev-tools/verify-behaviour.js http://127.0.0.1:8899/",
+    "capture": "node .dev-tools/capture-shots.js http://127.0.0.1:8899/",
+    "verify": "npm run verify:responsive && npm run verify:behaviour"
+  },
+  "devDependencies": {
+    "puppeteer": "^26.0.0"
+  }
+}

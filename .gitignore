@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Local verification artefacts
+shots/
+.vercel/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Keep the legacy build for reference, but out of the way of the site root.
+# Delete it once the redesign is approved and deployed.
+index.legacy.html.bak

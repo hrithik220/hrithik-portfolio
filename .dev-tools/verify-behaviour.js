@@ -1,0 +1,321 @@
+/* Functional behaviour checks: theme toggle, mobile drawer, scrollspy,
+ * contact form validation and submission path, keyboard access.
+ * Run: node verify-behaviour.js [url]
+ */
+const puppeteer = require('puppeteer');
+
+const URL = process.argv[2] || 'http://127.0.0.1:8899/';
+let failures = 0;
+
+function check(name, pass, detail) {
+  console.log((pass ? '  PASS  ' : '  FAIL  ') + name + (detail ? '  [' + detail + ']' : ''));
+  if (!pass) failures++;
+}
+
+(async () => {
+  const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+
+  /* ---------------- Theme ---------------- */
+  console.log('\n--- Theme toggle ---');
+  {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1440, height: 900 });
+    await page.goto(URL, { waitUntil: 'networkidle2' });
+
+    const t0 = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    check('theme attribute present on load', !!t0, t0);
+
+    await page.click('#themeBtn');
+    const t1 = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    check('toggle switches theme', t0 !== t1, t0 + ' -> ' + t1);
+
+    const persisted = await page.evaluate(() => localStorage.getItem('hrithik-theme'));
+    check('theme persisted to localStorage', persisted === t1, String(persisted));
+
+    // Reload keeps the choice
+    await page.reload({ waitUntil: 'networkidle2' });
+    const t2 = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    check('theme survives reload', t2 === t1, t2);
+
+    // Both themes must paint a real canvas, not a transparent/white flash
+    for (const th of ['light', 'dark']) {
+      await page.evaluate(t => document.documentElement.setAttribute('data-theme', t), th);
+      const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      const fg = await page.evaluate(() => getComputedStyle(document.body).color);
+      check(th + ' theme paints a distinct canvas', bg !== 'rgba(0, 0, 0, 0)', bg + ' on ' + fg);
+    }
+
+    // aria-label reflects state
+    const lbl = await page.evaluate(() => document.getElementById('themeBtn').getAttribute('aria-label'));
+    check('theme button has an accessible label', !!lbl && lbl.length > 5, lbl);
+
+    await page.close();
+  }
+
+  /* ---------------- Mobile drawer ---------------- */
+  console.log('\n--- Mobile drawer ---');
+  {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    await page.goto(URL, { waitUntil: 'networkidle2' });
+
+    const toggleVisible = await page.evaluate(() => getComputedStyle(document.getElementById('navToggle')).display !== 'none');
+    check('hamburger visible on mobile', toggleVisible);
+
+    const closed = await page.evaluate(() => getComputedStyle(document.getElementById('drawer')).visibility);
+    check('drawer hidden initially', closed === 'hidden', closed);
+
+    await page.click('#navToggle');
+    await new Promise(r => setTimeout(r, 350));
+    const openState = await page.evaluate(() => ({
+      open: document.getElementById('drawer').getAttribute('data-open'),
+      vis: getComputedStyle(document.getElementById('drawer')).visibility,
+      expanded: document.getElementById('navToggle').getAttribute('aria-expanded'),
+      bodyLock: document.body.getAttribute('data-drawer-open')
+    }));
+    check('drawer opens', openState.open === 'true' && openState.vis === 'visible', JSON.stringify(openState));
+    check('aria-expanded reflects open state', openState.expanded === 'true', openState.expanded);
+    check('body scroll locked while open', openState.bodyLock === 'true', openState.bodyLock);
+
+    // Every drawer link must be reachable and sized for touch
+    const linkInfo = await page.evaluate(() => Array.from(document.querySelectorAll('.drawer__list a')).map(a => {
+      const r = a.getBoundingClientRect();
+      return { text: a.textContent.trim(), h: Math.round(r.height), href: a.getAttribute('href') };
+    }));
+    check('drawer exposes all nav sections', linkInfo.length === 8, linkInfo.length + ' links');
+    const tooSmall = linkInfo.filter(l => l.h < 44);
+    check('drawer links meet 44px touch height', tooSmall.length === 0, JSON.stringify(tooSmall));
+
+    // Navigate via drawer, drawer should close
+    await page.evaluate(() => document.querySelector('.drawer__list a[href="#contact"]').click());
+    // Smooth scrolling is animated — wait until it settles before measuring.
+    await page.waitForFunction(() => {
+      const y = window.scrollY;
+      return new Promise(res => {
+        setTimeout(() => res(Math.abs(window.scrollY - y) < 1), 220);
+      });
+    }, { timeout: 15000, polling: 250 }).catch(() => {});
+    await new Promise(r => setTimeout(r, 400));
+    const afterNav = await page.evaluate(() => ({
+      open: document.getElementById('drawer').getAttribute('data-open'),
+      y: window.scrollY,
+      contactTop: Math.round(document.getElementById('contact').getBoundingClientRect().top),
+      // The thing that must clear the sticky header is the heading itself.
+      headingTop: Math.round(document.querySelector('#contact .eyebrow').getBoundingClientRect().top),
+      navBottom: Math.round(document.getElementById('nav').getBoundingClientRect().bottom)
+    }));
+    check('drawer closes after navigation', afterNav.open === 'false', afterNav.open);
+    check('drawer link scrolls to the section (clear of the sticky header)',
+      afterNav.headingTop > afterNav.navBottom && afterNav.headingTop < 400,
+      'heading at ' + afterNav.headingTop + 'px, nav ends at ' + afterNav.navBottom + 'px, scrolled ' + afterNav.y + 'px');
+
+    // Escape closes it
+    await page.click('#navToggle');
+    await new Promise(r => setTimeout(r, 300));
+    await page.keyboard.press('Escape');
+    await new Promise(r => setTimeout(r, 300));
+    const escClosed = await page.evaluate(() => document.getElementById('drawer').getAttribute('data-open'));
+    check('Escape closes the drawer', escClosed === 'false', escClosed);
+
+    await page.close();
+  }
+
+  /* ---------------- Scrollspy ---------------- */
+  console.log('\n--- Scrollspy ---');
+  {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1440, height: 900 });
+    await page.goto(URL, { waitUntil: 'networkidle2' });
+
+    await page.evaluate(() => document.getElementById('projects').scrollIntoView());
+    await new Promise(r => setTimeout(r, 700));
+    const active = await page.evaluate(() => {
+      const a = document.querySelector('.nav__links a[aria-current="true"]');
+      return a ? a.getAttribute('href') : null;
+    });
+    check('active nav item follows the section', active === '#projects', String(active));
+
+    await page.close();
+  }
+
+  /* ---------------- Reveal on scroll ---------------- */
+  console.log('\n--- Reveal animation ---');
+  {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1440, height: 900 });
+    await page.goto(URL, { waitUntil: 'networkidle2' });
+
+    const before = await page.evaluate(() => document.querySelectorAll('.rv.v').length);
+    // Walk the whole page the way a reader would, so every section enters the viewport.
+    await page.evaluate(async () => {
+      const step = window.innerHeight * 0.7;
+      for (let y = 0; y < document.body.scrollHeight; y += step) {
+        window.scrollTo(0, y);
+        await new Promise(r => setTimeout(r, 130));
+      }
+    });
+    await new Promise(r => setTimeout(r, 900));
+    const after = await page.evaluate(() => document.querySelectorAll('.rv.v').length);
+    check('content reveals as it scrolls into view', after > before, before + ' -> ' + after + ' revealed');
+
+    // After a full read-through nothing should still be transparent.
+    const hidden = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('.rv')).filter(e => getComputedStyle(e).opacity === '0').length);
+    check('all content revealed after a full scroll-through', hidden === 0, hidden + ' still transparent');
+
+    await page.close();
+  }
+
+  /* ---------------- Contact form ---------------- */
+  console.log('\n--- Contact form ---');
+  {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1440, height: 900 });
+
+    // Intercept the outbound request so no real mail is sent.
+    let sent = null;
+    await page.setRequestInterception(true);
+    page.on('request', req => {
+      if (req.url().includes('api.web3forms.com')) {
+        // Answer the CORS preflight the way the real API does, otherwise the
+        // browser blocks the request before it is ever sent.
+        if (req.method() === 'OPTIONS') {
+          req.respond({
+            status: 204,
+            headers: {
+              'Access-Control-Allow-Origin': '*',
+              'Access-Control-Allow-Methods': 'POST, OPTIONS',
+              'Access-Control-Allow-Headers': 'Content-Type, Accept'
+            }
+          });
+          return;
+        }
+        sent = { url: req.url(), body: req.postData() };
+        req.respond({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'Access-Control-Allow-Origin': '*' },
+          body: JSON.stringify({ success: true, message: 'OK' })
+        });
+      } else {
+        req.continue();
+      }
+    });
+
+    await page.goto(URL, { waitUntil: 'networkidle2' });
+
+    // Empty submit must be rejected client-side
+    await page.click('#submitBtn');
+    await new Promise(r => setTimeout(r, 400));
+    const emptyMsg = await page.evaluate(() => document.getElementById('formMsg').textContent);
+    check('empty submit is blocked with a message', emptyMsg.length > 10 && /fill in/i.test(emptyMsg), emptyMsg);
+
+    // Invalid email must be rejected
+    await page.type('input[name="name"]', 'Test Recruiter');
+    await page.type('input[name="email"]', 'not-an-email');
+    await page.type('textarea[name="message"]', 'Hello, testing the form.');
+    await page.click('#submitBtn');
+    await new Promise(r => setTimeout(r, 400));
+    const invalidSent = sent;
+    check('malformed email is not submitted', invalidSent === null, invalidSent ? 'request went out' : 'blocked');
+
+    // Valid submit
+    await page.evaluate(() => { document.querySelector('input[name="email"]').value = ''; });
+    await page.type('input[name="email"]', 'recruiter@example.com');
+    await page.click('#submitBtn');
+    await new Promise(r => setTimeout(r, 1200));
+
+    check('valid submit reaches the Web3Forms endpoint', !!sent, sent ? sent.url : 'no request');
+    if (sent) {
+      const body = JSON.parse(sent.body);
+      check('access key present in payload', !!body.access_key, 'key present: ' + !!body.access_key);
+      check('name included', body.name === 'Test Recruiter', body.name);
+      check('email included', body.email === 'recruiter@example.com', body.email);
+      check('message included', /testing the form/i.test(body.message || ''), String(body.message).slice(0, 40));
+      check('honeypot field not submitted', body.company === undefined, 'company=' + body.company);
+      check('replyto set for reply routing', body.replyto === 'recruiter@example.com', String(body.replyto));
+    }
+
+    const successMsg = await page.evaluate(() => document.getElementById('formMsg').textContent);
+    check('success message shown to the user', /sent|thanks/i.test(successMsg), successMsg);
+
+    const formCleared = await page.evaluate(() => document.querySelector('input[name="name"]').value === '');
+    check('form resets after a successful send', formCleared);
+
+    const btnRestored = await page.evaluate(() => document.getElementById('submitBtn').textContent.trim());
+    check('submit button label restored', btnRestored === 'Send message', btnRestored);
+
+    await page.close();
+  }
+
+  /* ---------------- Accessibility basics ---------------- */
+  console.log('\n--- Accessibility ---');
+  {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1440, height: 900 });
+    await page.goto(URL, { waitUntil: 'networkidle2' });
+
+    const a11y = await page.evaluate(() => {
+      const imgsNoAlt = Array.from(document.images).filter(i => !i.hasAttribute('alt')).length;
+      const btnsNoName = Array.from(document.querySelectorAll('button')).filter(b => {
+        const t = (b.textContent || '').trim();
+        return !t && !b.getAttribute('aria-label') && !b.getAttribute('title');
+      }).length;
+      const linksNoName = Array.from(document.querySelectorAll('a')).filter(a => {
+        const t = (a.textContent || '').trim();
+        return !t && !a.getAttribute('aria-label') && !a.querySelector('svg[aria-label]');
+      }).length;
+      const h1s = document.querySelectorAll('h1').length;
+      const landmarks = {
+        header: document.querySelectorAll('header').length,
+        main: document.querySelectorAll('main').length,
+        footer: document.querySelectorAll('footer').length,
+        nav: document.querySelectorAll('nav').length
+      };
+      const skip = !!document.querySelector('.skip-link');
+      const labelled = Array.from(document.querySelectorAll('.field')).every(f => f.querySelector('input,textarea') && f.querySelector('span'));
+      const externalSafe = Array.from(document.querySelectorAll('a[target="_blank"]')).every(a => (a.getAttribute('rel') || '').includes('noopener'));
+      return { imgsNoAlt, btnsNoName, linksNoName, h1s, landmarks, skip, labelled, externalSafe };
+    });
+
+    check('every image has alt text', a11y.imgsNoAlt === 0, a11y.imgsNoAlt + ' missing');
+    check('every button has an accessible name', a11y.btnsNoName === 0, a11y.btnsNoName + ' missing');
+    check('every link has an accessible name', a11y.linksNoName === 0, a11y.linksNoName + ' missing');
+    check('exactly one h1', a11y.h1s === 1, String(a11y.h1s));
+    check('landmarks present (header/main/footer/nav)', a11y.landmarks.main === 1 && a11y.landmarks.footer === 1 && a11y.landmarks.nav >= 1, JSON.stringify(a11y.landmarks));
+    check('skip link present', a11y.skip);
+    check('form fields have visible labels', a11y.labelled);
+    check('external links use rel=noopener', a11y.externalSafe);
+
+    // Keyboard: skip link should be the first focusable element and work
+    await page.keyboard.press('Tab');
+    const focused = await page.evaluate(() => document.activeElement.className);
+    check('skip link is first in tab order', focused.indexOf('skip-link') !== -1, focused);
+
+    await page.close();
+  }
+
+  /* ---------------- Reduced motion ---------------- */
+  console.log('\n--- Reduced motion ---');
+  {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1440, height: 900 });
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    await page.goto(URL, { waitUntil: 'networkidle2' });
+    await new Promise(r => setTimeout(r, 500));
+
+    const rm = await page.evaluate(() => ({
+      hiddenRv: Array.from(document.querySelectorAll('.rv')).filter(e => getComputedStyle(e).opacity === '0').length,
+      scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior
+    }));
+    check('content is visible with reduced motion (no stuck hidden elements)', rm.hiddenRv === 0, rm.hiddenRv + ' hidden');
+    check('smooth scrolling disabled under reduced motion', rm.scrollBehavior === 'auto', rm.scrollBehavior);
+
+    await page.close();
+  }
+
+  console.log('\n================================');
+  console.log(failures === 0 ? 'ALL BEHAVIOUR CHECKS PASSED' : failures + ' CHECK(S) FAILED');
+  await browser.close();
+  process.exit(failures === 0 ? 0 : 1);
+})().catch(e => { console.error('HARNESS FAILED: ' + e.message); process.exit(2); });
