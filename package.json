@@ -9,8 +9,12 @@
     "dev": "node .dev-tools/serve.js 8899",
     "verify:responsive": "node .dev-tools/verify-responsive.js http://127.0.0.1:8899/",
     "verify:behaviour": "node .dev-tools/verify-behaviour.js http://127.0.0.1:8899/",
+    "verify:content": "node .dev-tools/verify-content.js http://127.0.0.1:8899/",
+    "verify:html": "node .dev-tools/verify-html.js http://127.0.0.1:8899/",
+    "verify:performance": "node .dev-tools/verify-performance.js http://127.0.0.1:8899/",
     "capture": "node .dev-tools/capture-shots.js http://127.0.0.1:8899/",
-    "verify": "npm run verify:responsive && npm run verify:behaviour"
+    "make:og-card": "node .dev-tools/make-og-card.js",
+    "verify": "npm run verify:responsive && npm run verify:behaviour && npm run verify:content && npm run verify:html && npm run verify:performance"
   },
   "devDependencies": {
     "puppeteer": "^26.0.0"

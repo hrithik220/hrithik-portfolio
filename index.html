@@ -98,6 +98,7 @@
       <a href="#education" data-spy>Education</a>
       <a href="#contact" data-spy>Contact</a>
     </nav>
+    <p class="sr-only" id="navLive" role="status" aria-live="polite"></p>
 
     <div class="nav__actions">
       <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
@@ -144,15 +145,19 @@
 
 <!-- ============ Hero ============ -->
 <section class="hero">
+  <div class="ambient ambient--green" data-ambient style="width:34rem;height:34rem;top:-14rem;right:-8rem" aria-hidden="true"></div>
+  <div class="ambient ambient--sun" data-ambient style="width:26rem;height:26rem;bottom:-12rem;left:-6rem" aria-hidden="true"></div>
+
   <div class="wrap hero__grid">
-    <div>
+    <div class="hero__copy" data-reveal>
       <p class="hero__status">
         <span class="status-dot" aria-hidden="true"></span>
         Open to 2026 internships &amp; graduate roles
       </p>
 
-      <h1 class="hero__title">
-        I build software that<br>holds up <em>under load.</em>
+      <h1 class="hero__title" data-lines>
+        <span class="lines"><span class="lines__row"><span>I build software that</span></span></span>
+        <span class="lines"><span class="lines__row"><span>holds up <em class="ink-line">under load.</em></span></span></span>
       </h1>
 
       <p class="hero__role">
@@ -190,7 +195,7 @@
       </div>
     </div>
 
-    <div class="hero__portrait">
+    <div class="hero__portrait rv rv--right" data-parallax="0.05">
       <figure class="portrait">
         <img src="assets/images/profile-720.jpg"
              srcset="assets/images/profile-720.jpg 720w, assets/images/profile-1080.jpg 1080w"
@@ -245,11 +250,11 @@
       </div>
 
       <aside>
-        <div class="metrics">
-          <div><b>24</b><small>Public repositories</small></div>
-          <div><b>2,879</b><small>MRI series in thesis</small></div>
-          <div><b>84.13%</b><small>Best test accuracy</small></div>
-          <div><b>65</b><small>Automated tests (NeuraFlow)</small></div>
+        <div class="metrics" data-reveal>
+          <div><b class="count" data-count="24">24</b><small>Public repositories</small></div>
+          <div><b class="count" data-count="2879">2,879</b><small>MRI series in thesis</small></div>
+          <div><b class="count" data-count="84.13" data-suffix="%">84.13%</b><small>Best test accuracy</small></div>
+          <div><b class="count" data-count="65">65</b><small>Automated tests (NeuraFlow)</small></div>
         </div>
         <p class="muted" style="font-size:.78rem;margin-top:.9rem;line-height:1.55">
           Figures are drawn from my own repositories and coursework — not estimates.
@@ -729,9 +734,9 @@
 
     <article class="case rv">
       <figure class="case__figure">
-        <img src="assets/images/hybrid-deep-learning-for-cardiac-mri-classification-efficien.webp"
+        <img src="assets/images/thesis-diagram.webp"
              alt="Architecture diagram of the hybrid deep learning model: twenty MRI frames passed through TimeDistributed EfficientNetB0 producing 20 by 1280 features, then a bidirectional GRU with 256 units and a softmax output for Normal or Sick classification. Alongside, a bubble chart compares test accuracy, sensitivity and model size across the BiLSTM, BiGRU and attention temporal heads."
-             width="1200" height="800" loading="lazy" decoding="async">
+             width="988" height="955" loading="lazy" decoding="async">
       </figure>
 
       <div class="case__body">
@@ -771,11 +776,11 @@
         </div>
 
         <div>
-          <div class="metrics">
-            <div><b>84.13%</b><small>Best test accuracy</small></div>
-            <div><b>90.68%</b><small>Best sensitivity</small></div>
-            <div><b>0.933</b><small>Best ROC-AUC</small></div>
-            <div><b>2,879</b><small>MRI series</small></div>
+          <div class="metrics" data-reveal>
+            <div><b class="count" data-count="84.13" data-suffix="%">84.13%</b><small>Best test accuracy</small></div>
+            <div><b class="count" data-count="90.68" data-suffix="%">90.68%</b><small>Best sensitivity</small></div>
+            <div><b class="count" data-count="0.933" data-decimals="3">0.933</b><small>Best ROC-AUC</small></div>
+            <div><b class="count" data-count="2879">2,879</b><small>MRI series</small></div>
           </div>
 
           <h4 style="margin-top:1.6rem;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)">Architecture</h4>
@@ -826,7 +831,7 @@
     <div class="hardware">
       <!-- PoultryGuardian -->
       <article class="hw rv">
-        <div class="hw__media">
+        <div class="hw__media hw__media--portrait">
           <img src="assets/images/poultry-guardian-800.jpg"
                alt="PoultryGuardian prototype: automated poultry farm monitoring unit with sensors and control hardware mounted on a frame"
                width="800" height="1067" loading="lazy" decoding="async">
@@ -840,7 +845,7 @@
             conditions become a disease risk.
           </p>
 
-          <div class="hw__stats">
+          <div class="hw__stats" data-reveal>
             <div><b>6,300 BDT</b><small>Total build cost</small></div>
             <div><b>IoT</b><small>Architecture</small></div>
           </div>
@@ -899,9 +904,9 @@
             an item jams the flap.
           </p>
 
-          <div class="hw__stats">
-            <div><b>96.7%</b><small>Sorting accuracy</small></div>
-            <div><b>30</b><small>Test cycles</small></div>
+          <div class="hw__stats" data-reveal>
+            <div><b class="count" data-count="96.7" data-suffix="%">96.7%</b><small>Sorting accuracy</small></div>
+            <div><b class="count" data-count="30">30</b><small>Test cycles</small></div>
             <div><b>2,000 BDT</b><small>Total build cost</small></div>
           </div>
 
@@ -936,15 +941,7 @@
 
       <!-- Lab work -->
       <article class="hw rv">
-        <div class="hw__media hw__media--duo">
-          <img src="assets/images/cse260-lab.jpg"
-               alt="Breadboard wiring for the CSE260 electronics lab, showing a matrix of jumper wires and discrete components assembled on a solderless breadboard"
-               width="800" height="1067" loading="lazy" decoding="async">
-          <img src="assets/images/cse350-lab.jpg"
-               alt="CSE350 electronics bench with an oscilloscope and function generator connected to a densely populated solderless breadboard"
-               width="800" height="1067" loading="lazy" decoding="async">
-        </div>
-        <div class="hw__body">
+        <div class="hw__body hw__body--nolead">
           <p class="hw__course">CSE260 &amp; CSE350 — Electronics laboratory</p>
           <h3 class="hw__title">Circuit design &amp; bench work</h3>
           <p class="hw__desc">
@@ -958,8 +955,8 @@
             measurement should look like before you trust it.
           </p>
 
-          <div class="hw__stats">
-            <div><b>2</b><small>Laboratory courses</small></div>
+          <div class="hw__stats" data-reveal>
+            <div><b class="count" data-count="2">2</b><small>Laboratory courses</small></div>
             <div><b>Bench</b><small>Oscilloscope + generator</small></div>
           </div>
 

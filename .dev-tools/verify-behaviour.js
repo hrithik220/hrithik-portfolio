@@ -145,7 +145,7 @@ function check(name, pass, detail) {
     await page.setViewport({ width: 1440, height: 900 });
     await page.goto(URL, { waitUntil: 'networkidle2' });
 
-    const before = await page.evaluate(() => document.querySelectorAll('.rv.v').length);
+    const before = await page.evaluate(() => document.querySelectorAll('.rv.is-in').length);
     // Walk the whole page the way a reader would, so every section enters the viewport.
     await page.evaluate(async () => {
       const step = window.innerHeight * 0.7;
@@ -155,13 +155,62 @@ function check(name, pass, detail) {
       }
     });
     await new Promise(r => setTimeout(r, 900));
-    const after = await page.evaluate(() => document.querySelectorAll('.rv.v').length);
+    const after = await page.evaluate(() => document.querySelectorAll('.rv.is-in').length);
     check('content reveals as it scrolls into view', after > before, before + ' -> ' + after + ' revealed');
 
     // After a full read-through nothing should still be transparent.
     const hidden = await page.evaluate(() =>
       Array.from(document.querySelectorAll('.rv')).filter(e => getComputedStyle(e).opacity === '0').length);
     check('all content revealed after a full scroll-through', hidden === 0, hidden + ' still transparent');
+
+    // Masked headline and accent underline must have run their animation.
+    const headline = await page.evaluate(() => {
+      const h = document.querySelector('[data-lines]');
+      const row = h && h.querySelector('.lines__row');
+      const span = row && row.querySelector('span');
+      return {
+        headingIn: h ? h.classList.contains('is-in') : false,
+        rowIn: row ? row.classList.contains('is-in') : false,
+        spanTransform: span ? getComputedStyle(span).transform : 'none'
+      };
+    });
+    check('masked headline revealed its lines', headline.rowIn, JSON.stringify(headline));
+    check('headline line settles at its natural position',
+      headline.spanTransform === 'none' || /matrix\(1, 0, 0, 1, 0, 0\)/.test(headline.spanTransform),
+      headline.spanTransform);
+
+    // Count-up statistics must land on their real values.
+    // The count-up animation runs for ~1.1s, so wait for it to settle.
+    await page.waitForFunction(() => {
+      const els = Array.from(document.querySelectorAll('[data-count]'));
+      if (!els.length) return false;
+      return els.every(el => {
+        const want = parseFloat(el.getAttribute('data-count'));
+        const got = parseFloat(el.textContent.replace(/[^0-9.]/g, ''));
+        return !isNaN(got) && Math.abs(got - want) < Math.max(0.01, want * 0.005);
+      });
+    }, { timeout: 10000, polling: 200 }).catch(() => {});
+
+    const counters = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('[data-count]')).map(el => ({
+        target: el.getAttribute('data-count'),
+        shown: el.textContent.trim()
+      })));
+    const countersSettled = counters.every(c => {
+      const want = parseFloat(c.target);
+      const got = parseFloat(c.shown.replace(/[^0-9.]/g, ''));
+      return !isNaN(got) && Math.abs(got - want) < Math.max(0.01, want * 0.005);
+    });
+    check('count-up statistics settle on their real values', countersSettled,
+      counters.map(c => c.target + '->' + c.shown).join(', '));
+
+    // A counter must never display a value larger than its true value.
+    const noOverflow = counters.every(c => {
+      const want = parseFloat(c.target);
+      const got = parseFloat(c.shown.replace(/[^0-9.]/g, ''));
+      return isNaN(got) || got <= want + 0.001;
+    });
+    check('count-up never overshoots its true value', noOverflow, 'checked ' + counters.length + ' counters');
 
     await page.close();
   }

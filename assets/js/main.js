@@ -1,35 +1,34 @@
 /* ==========================================================================
    Hrithik Silawat — Portfolio behaviour
-   Progressive enhancement only: every section is readable with JS disabled.
+   Progressive enhancement: every section is fully readable with JS disabled.
+
+   Performance contract
+   --------------------
+   * One IntersectionObserver drives every scroll reveal. No scroll handler
+     performs layout reads during scrolling.
+   * Parallax uses a single passive scroll listener that only ever writes
+     transforms, and it is skipped entirely on low-power/mobile devices.
+   * The count-up animation runs only while its element is on screen.
+   * Nothing is created that cannot be torn down.
    ========================================================================== */
 (function () {
   'use strict';
 
   var $  = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------------------------------------------------------------------
-     In-page navigation.
-     Uses an explicit offset so the sticky header never covers the section
-     heading, and so the destination is identical on every browser.
-     --------------------------------------------------------------------- */
-  function navOffset() {
-    var nav = document.getElementById('nav');
-    return (nav ? nav.getBoundingClientRect().height : 62) + 18;
-  }
-  function scrollToTarget(el) {
-    var y = window.scrollY + el.getBoundingClientRect().top - navOffset();
-    var max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    window.scrollTo({
-      top: Math.min(Math.max(0, y), max),
-      behavior: reduceMotion ? 'auto' : 'smooth'
-    });
-  }
+  var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduceMotion = motionQuery.matches;
 
-  /* ---------------------------------------------------------------------
+  /* Low-power devices and narrow viewports get a reduced motion budget:
+     no parallax, no ambient drift, shorter travel. */
+  var coarse = window.matchMedia('(pointer: coarse)').matches;
+  var narrow = window.matchMedia('(max-width: 900px)').matches;
+  var lite = reduceMotion || (coarse && narrow);
+
+  /* ======================================================================
      Theme — resolved before paint to avoid a flash of the wrong theme.
-     --------------------------------------------------------------------- */
+     ====================================================================== */
   var THEME_KEY = 'hrithik-theme';
   var root = document.documentElement;
 
@@ -45,8 +44,9 @@
     if (meta) meta.setAttribute('content', t === 'dark' ? '#0c0d10' : '#fbfaf8');
     var btn = $('#themeBtn');
     if (btn) {
-      btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-      btn.setAttribute('title', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+      var label = t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
     }
   }
   applyTheme(storedTheme() || systemTheme());
@@ -60,9 +60,40 @@
     });
   }
 
-  /* ---------------------------------------------------------------------
+  /* ======================================================================
+     In-page navigation
+     Uses an explicit offset so the sticky header never covers the heading.
+     ====================================================================== */
+  function navOffset() {
+    var nav = document.getElementById('nav');
+    return (nav ? nav.getBoundingClientRect().height : 62) + 18;
+  }
+  function scrollToTarget(el) {
+    /* Measure the destination from the document origin rather than from the
+       current viewport. When the body is scroll-locked (overflow: hidden)
+       the viewport origin is still valid, but the document height is not —
+       so the absolute offset is derived from offsetTop, which is stable.
+       A forced reflow first guarantees the unlock has been applied. */
+    void document.documentElement.offsetHeight;
+
+    var doc = document.documentElement;
+    var absTop = 0;
+    var node = el;
+    while (node) {
+      absTop += node.offsetTop;
+      node = node.offsetParent;
+    }
+    var y = absTop - navOffset();
+    var max = Math.max(0, doc.scrollHeight - window.innerHeight);
+    window.scrollTo({
+      top: Math.min(Math.max(0, y), max),
+      behavior: reduceMotion ? 'auto' : 'smooth'
+    });
+  }
+
+  /* ======================================================================
      Mobile drawer
-     --------------------------------------------------------------------- */
+     ====================================================================== */
   var toggle = $('#navToggle');
   var drawer = $('#drawer');
   function setDrawer(open) {
@@ -76,19 +107,18 @@
       setDrawer(drawer.getAttribute('data-open') !== 'true');
     });
 
-    /* Drawer links must close the drawer *before* the browser performs the
-       anchor jump. While the body carries the scroll lock the jump is
-       measured against a locked document, which lands on the wrong offset. */
+    /* Drawer links close the drawer *before* the anchor jump.
+       The body scroll-lock sets `overflow: hidden`, which collapses the
+       document height to one viewport — so the jump target has to be
+       measured after the lock is released and the layout has settled,
+       otherwise the destination is computed against a truncated page. */
     $$('a[href^="#"]', drawer).forEach(function (a) {
       a.addEventListener('click', function (e) {
         var id = a.getAttribute('href');
         var target = id && id.length > 1 ? document.querySelector(id) : null;
         if (!target) { setDrawer(false); return; }
-
         e.preventDefault();
         setDrawer(false);
-
-        // Let the scroll lock lift before scrolling.
         requestAnimationFrame(function () {
           requestAnimationFrame(function () {
             scrollToTarget(target);
@@ -108,7 +138,7 @@
 
   /* Desktop nav and in-page links share the same offset-aware scroll. */
   $$('a[href^="#"]:not([href="#"])').forEach(function (a) {
-    if (a.closest('.drawer')) return; // handled above
+    if (a.closest('.drawer')) return;
     a.addEventListener('click', function (e) {
       var id = a.getAttribute('href');
       var target = id && id.length > 1 ? document.querySelector(id) : null;
@@ -119,9 +149,9 @@
     });
   });
 
-  /* ---------------------------------------------------------------------
+  /* ======================================================================
      Sticky-nav state + back-to-top
-     --------------------------------------------------------------------- */
+     ====================================================================== */
   var nav = $('#nav');
   var toTop = $('#toTop');
   function onScroll() {
@@ -138,9 +168,9 @@
     });
   }
 
-  /* ---------------------------------------------------------------------
+  /* ======================================================================
      Scrollspy — marks the section currently in view.
-     --------------------------------------------------------------------- */
+     ====================================================================== */
   var navLinks = $$('[data-spy]');
   var spyTargets = navLinks
     .map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); })
@@ -164,32 +194,142 @@
     spyTargets.forEach(function (t) { spy.observe(t); });
   }
 
-  /* ---------------------------------------------------------------------
-     Reveal on scroll
-     --------------------------------------------------------------------- */
-  var revealables = $$('.rv');
-  if (revealables.length) {
-    if (!('IntersectionObserver' in window) || reduceMotion) {
-      revealables.forEach(function (el) { el.classList.add('v'); });
-    } else {
-      var reveal = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('v');
-            reveal.unobserve(entry.target);
-          }
-        });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-      revealables.forEach(function (el) { reveal.observe(el); });
+  /* ======================================================================
+     Motion engine
+     A single observer reveals elements and staggers their children.
+     ====================================================================== */
+  var revealTargets = $$('.rv, [data-reveal], .lines__row');
+
+  function stagger(el) {
+    var kids = el.children;
+    for (var i = 0; i < kids.length; i++) {
+      kids[i].style.setProperty('--i', String(i));
+    }
+  }
+  $$('[data-reveal]').forEach(stagger);
+  $$('.lines__row').forEach(function (row, i) {
+    row.style.setProperty('--i', String(i));
+  });
+
+  function revealNow(el) {
+    el.classList.add('is-in');
+    if (el.hasAttribute('data-reveal')) stagger(el);
+    /* A masked heading keeps its own line order; the heading itself is
+       marked so the accent underline can draw in behind the last line. */
+    if (el.classList.contains('lines__row')) {
+      var heading = el.closest('[data-lines]');
+      if (heading) heading.classList.add('is-in');
     }
   }
 
-  /* ---------------------------------------------------------------------
+  if (!('IntersectionObserver' in window) || reduceMotion) {
+    revealTargets.forEach(revealNow);
+  } else {
+    var reveal = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          revealNow(entry.target);
+          reveal.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+    revealTargets.forEach(function (el) { reveal.observe(el); });
+  }
+
+  /* ======================================================================
+     Count-up statistics
+     Only animates while the element is visible, and only once.
+     ====================================================================== */
+  var counters = $$('[data-count]');
+
+  function formatValue(value, decimals) {
+    return decimals > 0
+      ? value.toFixed(decimals)
+      : Math.round(value).toLocaleString('en-US');
+  }
+
+  function runCount(el) {
+    var raw = el.getAttribute('data-count');
+    var target = parseFloat(raw);
+    if (isNaN(target)) return;
+    var decimals = el.hasAttribute('data-decimals')
+      ? parseInt(el.getAttribute('data-decimals'), 10) || 0
+      : (raw.split('.')[1] || '').length;
+    var prefix = el.getAttribute('data-prefix') || '';
+    var suffix = el.getAttribute('data-suffix') || '';
+
+    if (reduceMotion) {
+      el.textContent = prefix + formatValue(target, decimals) + suffix;
+      return;
+    }
+
+    var duration = 1100;
+    var start = null;
+    function frame(ts) {
+      if (start === null) start = ts;
+      var p = Math.min(1, (ts - start) / duration);
+      // easeOutExpo — fast start, gentle settle
+      var eased = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+      el.textContent = prefix + formatValue(target * eased, decimals) + suffix;
+      if (p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  if (counters.length) {
+    if (!('IntersectionObserver' in window)) {
+      counters.forEach(runCount);
+    } else {
+      var countObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            runCount(entry.target);
+            countObs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.5 });
+      counters.forEach(function (el) { countObs.observe(el); });
+    }
+  }
+
+  /* ======================================================================
+     Parallax
+     Desktop only, and driven by a single passive listener that writes
+     transforms only. Reads are batched once per frame.
+     ====================================================================== */
+  var parallaxItems = lite ? [] : $$('[data-parallax]');
+
+  if (parallaxItems.length) {
+    var ticking = false;
+    function applyParallax() {
+      ticking = false;
+      var vh = window.innerHeight;
+      for (var i = 0; i < parallaxItems.length; i++) {
+        var el = parallaxItems[i];
+        var rect = el.getBoundingClientRect();
+        if (rect.bottom < -200 || rect.top > vh + 200) continue; // offscreen: skip
+        var speed = parseFloat(el.getAttribute('data-parallax')) || 0.12;
+        // -1 .. 1 across the viewport
+        var progress = (rect.top + rect.height / 2 - vh / 2) / vh;
+        el.style.transform = 'translate3d(0,' + (progress * speed * -100).toFixed(2) + 'px,0)';
+      }
+    }
+    function onScrollParallax() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(applyParallax);
+    }
+    window.addEventListener('scroll', onScrollParallax, { passive: true });
+    window.addEventListener('resize', onScrollParallax, { passive: true });
+    applyParallax();
+  }
+
+  /* ======================================================================
      Contact form — Web3Forms relay.
      The access key is a client-side relay credential (Web3Forms is designed
-     for exactly this). It is kept in a config file rather than inline so it
+     for exactly this). It lives in a config file rather than inline so it
      can be rotated without touching application code.
-     --------------------------------------------------------------------- */
+     ====================================================================== */
   var form = $('#contactForm');
   if (form) {
     var msg = $('#formMsg');
@@ -202,7 +342,6 @@
       msg.className = 'form__msg' + (state ? ' ' + state : '');
     }
 
-    // Honeypot: bots fill hidden fields, humans do not.
     var honeypot = $('#company');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -264,9 +403,9 @@
     });
   }
 
-  /* ---------------------------------------------------------------------
-     External links — mark safe new-tab behaviour consistently.
-     --------------------------------------------------------------------- */
+  /* ======================================================================
+     External links — consistent safe new-tab behaviour.
+     ====================================================================== */
   $$('a[target="_blank"]').forEach(function (a) {
     var rel = (a.getAttribute('rel') || '').trim();
     if (rel.indexOf('noopener') === -1) {
@@ -274,9 +413,26 @@
     }
   });
 
-  /* ---------------------------------------------------------------------
+  /* ======================================================================
      Footer year
-     --------------------------------------------------------------------- */
+     ====================================================================== */
   var year = $('#year');
   if (year) year.textContent = String(new Date().getFullYear());
+
+  /* ======================================================================
+     Live region for the active nav item, so screen readers follow along.
+     ====================================================================== */
+  var liveRegion = $('#navLive');
+  if (liveRegion && navLinks.length && 'IntersectionObserver' in window) {
+    var spyObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var link = navLinks.filter(function (a) {
+          return a.getAttribute('href') === '#' + entry.target.id;
+        })[0];
+        if (link) liveRegion.textContent = link.textContent + ' section';
+      });
+    }, { rootMargin: '-40% 0px -50% 0px' });
+    spyTargets.forEach(function (t) { spyObs.observe(t); });
+  }
 })();

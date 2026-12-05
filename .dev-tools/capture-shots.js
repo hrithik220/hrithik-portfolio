@@ -14,6 +14,7 @@ const SHOTS = [
   { name: 'desktop-projects',w: 1440, h: 1000, theme: 'light', scroll: '#projects' },
   { name: 'desktop-research',w: 1440, h: 1000, theme: 'light', scroll: '#research' },
   { name: 'desktop-hardware',w: 1440, h: 1000, theme: 'light', scroll: '#hardware' },
+  { name: 'desktop-hardware-lab', w: 1440, h: 1000, theme: 'light', scroll: '#hardware .hw:nth-child(3)' },
   { name: 'desktop-skills',  w: 1440, h: 1000, theme: 'light', scroll: '#skills' },
   { name: 'desktop-contact', w: 1440, h: 1000, theme: 'light', scroll: '#contact' },
   { name: 'desktop-dark-hero',w:1440,h: 900,  theme: 'dark',  scroll: 0 },

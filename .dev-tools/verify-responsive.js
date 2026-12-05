@@ -49,7 +49,19 @@ const HEIGHTS = { 1920: 1080, 1440: 900, 1366: 768, 1024: 768, 768: 1024, 430: 9
       const docW = document.documentElement.clientWidth;
       const scrollW = document.documentElement.scrollWidth;
 
-      // Elements extending past the right edge of the viewport
+      // Elements extending past the right edge of the viewport.
+      // An element is only a real overflow if nothing between it and the
+      // root clips it — decorative glows inside an overflow:hidden section
+      // are intentionally wider than the viewport.
+      const isClipped = el => {
+        let p = el.parentElement;
+        while (p && p !== document.documentElement) {
+          const s = getComputedStyle(p);
+          if (s.overflow !== 'visible' || s.overflowX !== 'visible' || s.overflowY !== 'visible') return true;
+          p = p.parentElement;
+        }
+        return false;
+      };
       const overflowing = [];
       document.querySelectorAll('body *').forEach(el => {
         const r = el.getBoundingClientRect();
@@ -62,6 +74,7 @@ const HEIGHTS = { 1920: 1080, 1440: 900, 1366: 768, 1024: 768, 768: 1024, 430: 9
         const drawer = el.closest('.drawer');
         if (drawer && drawer.getAttribute('data-open') !== 'true') return;
         if (style.visibility === 'hidden' || style.opacity === '0') return;
+        if (isClipped(el)) return;
         if (r.right > docW + 1.5 || r.left < -1.5) {
           overflowing.push({
             tag: el.tagName.toLowerCase(),
