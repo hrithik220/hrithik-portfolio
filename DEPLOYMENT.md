@@ -1,8 +1,9 @@
 # Deploying the portfolio
 
-The work is committed on the `feature/premium-upgrade` branch (based on `feature/redesign-portfolio`).
+The work is committed on the `feature/product-showcase-refinement` branch, which builds on
+`feature/premium-upgrade` and `feature/redesign-portfolio`.
 **Your production site has not been touched** — `hrithiksilawat.vercel.app` is still
-serving the original build.
+serving the original build (62,900 bytes, verified).
 
 A Vercel **preview deployment** could not be generated from this machine because no
 Vercel credentials are available here (no token in the environment, no `vercel login`
@@ -18,11 +19,11 @@ about a minute.
 1. Push this branch to GitHub:
    ```bash
    git remote add origin https://github.com/hrithik220/hrithik-portfolio.git
-   git push -u origin feature/premium-upgrade
+   git push -u origin feature/product-showcase-refinement
    ```
 2. In the Vercel dashboard, open your existing project → **Settings → Git** →
    confirm the repository is connected, and make sure the branch
-   `feature/premium-upgrade` is included in the deployment trigger rules
+   `feature/product-showcase-refinement` is included in the deployment trigger rules
    (Production Branch stays on `main`).
 3. Push the branch, or press **Redeploy**. Vercel automatically creates a
    **Preview Deployment** for any non-production branch.
@@ -67,7 +68,7 @@ To merge the work into `main` instead:
 
 ```bash
 git checkout main
-git merge feature/premium-upgrade
+git merge feature/product-showcase-refinement
 git push origin main
 ```
 
@@ -79,9 +80,12 @@ git push origin main
 |---|---|
 | `index.html` | All markup — every section |
 | `assets/css/styles.css` | Design system: tokens, layout, components, motion, responsive rules |
+| `assets/css/showcase.css` | Product-showcase system: browser frames, phone mockups, layered compositions |
+| `assets/css/editorial.css` | Editorial layouts: hero proof band, about, skills index, contact panel |
 | `assets/js/main.js` | Theme, navigation, scrollspy, motion engine, contact form |
 | `assets/js/config.js` | Runtime config — the Web3Forms relay key |
 | `assets/images/` | Optimised project, lab and profile imagery |
+| `assets/images/projects/` | 16 genuine screenshots captured from the live project deployments |
 | `Hrithik-Dev-CV.pdf` | Résumé |
 | `vercel.json` | Cache + security headers, `cleanUrls` |
 

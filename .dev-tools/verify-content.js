@@ -59,6 +59,25 @@ function check(label, ok, detail) {
   check('lab statistics kept', labText.courses);
 
   console.log('--- All other images still render ---');
+  // Lazy-loaded images below the fold are not fetched until they enter the
+  // viewport, so scroll the whole page and wait for every image to settle
+  // before checking. Without this, a perfectly valid image is reported as
+  // broken simply because it had not loaded yet.
+  await page.evaluate(async () => {
+    const step = window.innerHeight * 0.8;
+    for (let y = 0; y < document.body.scrollHeight; y += step) {
+      window.scrollTo(0, y);
+      await new Promise(r => setTimeout(r, 120));
+    }
+    window.scrollTo(0, 0);
+  });
+  await page.evaluate(() => Promise.all(
+    Array.from(document.querySelectorAll('img')).map(i => i.complete
+      ? Promise.resolve()
+      : new Promise(r => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); }))
+  ));
+  await new Promise(r => setTimeout(r, 500));
+
   const imgs = await page.evaluate(() =>
     Array.from(document.querySelectorAll('img')).map(i => ({
       src: i.getAttribute('src'),

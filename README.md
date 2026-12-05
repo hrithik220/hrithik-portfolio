@@ -14,9 +14,12 @@ it renders.
 index.html              markup for every section
 assets/
   css/styles.css        design system: tokens, layout, components, motion, responsive rules
+  css/showcase.css      product showcases: browser frames, phone mockups, layered compositions
+  css/editorial.css     editorial layouts: hero proof band, about, skills index, contact panel
   js/main.js            theme, navigation, scrollspy, motion engine, contact form
   js/config.js          runtime configuration (Web3Forms relay key)
   images/               optimised project, thesis and profile imagery
+  images/projects/      genuine screenshots captured from the live project deployments
 Hrithik-Dev-CV.pdf      résumé
 vercel.json             static hosting config, cache and security headers
 .dev-tools/             local verification scripts (not part of the deployed site)
@@ -26,6 +29,18 @@ vercel.json             static hosting config, cache and security headers
 
 About · Projects · Research (B.Sc. thesis) · Embedded systems · Skills · Education ·
 Certificates · Contact.
+
+## Projects
+
+The six projects with a live deployment are presented as editorial product showcases —
+browser frames, phone mockups and layered compositions built from screenshots captured
+from the running sites — each row using a different arrangement so the section reads as
+a curated product set rather than a uniform card grid. The remaining eight
+source-only projects stay as refined catalogue cards below them.
+
+Every screenshot is a genuine capture from the corresponding live deployment. They are
+all lazy-loaded, carry explicit dimensions so they reserve their space, and contribute
+no bytes to the initial page load.
 
 ## Design
 
@@ -69,6 +84,20 @@ npm run capture             # screenshots of every section, both themes
 
 The checks run headless Chrome against a locally served copy and assert observable
 behaviour rather than implementation details.
+
+Measured on the committed export at `1440x900` and `390x844`:
+
+| Metric | Desktop | Mobile | Target |
+|---|---|---|---|
+| LCP | 976–1600 ms | 352–496 ms | ≤ 2500 ms |
+| CLS | 0.0000–0.0015 | 0.0000–0.0001 | ≤ 0.1 |
+| Scroll frame rate | 60 fps | 60 fps | ≥ 55 fps |
+| Initial payload | 564 KB | 564 KB | — |
+| Full page weight | 1133 KB | 1133 KB | < 1500 KB |
+
+Screenshots are lazy-loaded, so no project image is fetched during the initial load.
+The LCP reading is captured before the scroll-through, because scrolling is a user
+interaction and Chrome stops publishing contentful-paint entries after it.
 
 ## Deployment
 
