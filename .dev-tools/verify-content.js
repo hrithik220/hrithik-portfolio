@@ -18,10 +18,30 @@ function check(label, ok, detail) {
 
   const consoleErrors = [];
   const failedRequests = [];
-  page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+  /* The probe below deliberately requests the removed lab images and
+     expects a 404. Those responses are the check working, not a failure,
+     so they are filtered out of the network audit. */
+  const expected404 = /cse260-lab|cse350-lab/i;
+  page.on('console', m => {
+    if (m.type() !== 'error') return;
+    const t = m.text();
+    /* The console message for a 404 does not carry the URL in its text,
+       so the request location is used to identify the probe. */
+    const loc = m.location() || {};
+    const src = String(loc.url || '') + ' ' + String(loc.lineNumber || '');
+    if (expected404.test(t) || expected404.test(src)) return;
+    consoleErrors.push(t);
+  });
   page.on('pageerror', e => consoleErrors.push('pageerror: ' + e.message));
-  page.on('requestfailed', r => failedRequests.push(r.url() + ' :: ' + (r.failure() || {}).errorText));
-  page.on('response', r => { if (r.status() >= 400) failedRequests.push(r.status() + ' ' + r.url()); });
+  page.on('requestfailed', r => {
+    if (expected404.test(r.url())) return;
+    failedRequests.push(r.url() + ' :: ' + (r.failure() || {}).errorText);
+  });
+  page.on('response', r => {
+    if (r.status() < 400) return;
+    if (expected404.test(r.url())) return;
+    failedRequests.push(r.status() + ' ' + r.url());
+  });
 
   await page.goto(BASE, { waitUntil: 'networkidle0' });
   await page.evaluate(async () => {
@@ -33,7 +53,7 @@ function check(label, ok, detail) {
   });
   await new Promise(r => setTimeout(r, 1500));
 
-  console.log('--- Removed lab images ---');
+  console.log('--- CSE260 / CSE350 fully removed ---');
   const labImgs = await page.evaluate(() =>
     Array.from(document.querySelectorAll('img'))
       .filter(i => /cse260|cse350/i.test(i.getAttribute('src') || ''))
@@ -48,15 +68,35 @@ function check(label, ok, detail) {
       electronics: /Electronics laboratory/i.test(body),
       title: /Circuit design/i.test(body),
       bench: /Oscilloscope/i.test(body),
-      courses: /Laboratory courses/i.test(body)
+      courses: /Laboratory courses/i.test(body),
+      // The other hardware projects must survive the removal.
+      poultry: /PoultryGuardian/.test(body),
+      smartbin: /Touchless Smart Bin/.test(body),
+      cse461: /CSE461/.test(body),
+      cse360: /CSE360/.test(body)
     };
   });
-  check('CSE260 mentioned in text', labText.cse260);
-  check('CSE350 mentioned in text', labText.cse350);
-  check('laboratory course line kept', labText.electronics);
-  check('lab card title kept', labText.title);
-  check('lab bench detail kept', labText.bench);
-  check('lab statistics kept', labText.courses);
+  check('CSE260 absent from the rendered text', !labText.cse260);
+  check('CSE350 absent from the rendered text', !labText.cse350);
+  check('laboratory entry removed', !labText.electronics);
+  check('lab card title removed', !labText.title);
+  check('lab bench detail removed', !labText.bench);
+  check('lab statistics removed', !labText.courses);
+  check('PoultryGuardian kept', labText.poultry);
+  check('Touchless Smart Bin kept', labText.smartbin);
+  check('CSE461 course label kept', labText.cse461);
+  check('CSE360 course label kept', labText.cse360);
+
+  const labMarkup = await page.evaluate(() => {
+    const html = document.documentElement.outerHTML;
+    return {
+      cse260: /CSE260/.test(html),
+      cse350: /CSE350/.test(html),
+      labImages: /cse260-lab|cse350-lab/i.test(html)
+    };
+  });
+  check('no CSE260/CSE350 markup anywhere in the document', !labMarkup.cse260 && !labMarkup.cse350);
+  check('no lab image reference in the markup', !labMarkup.labImages);
 
   console.log('--- All other images still render ---');
   // Lazy-loaded images below the fold are not fetched until they enter the
@@ -88,17 +128,19 @@ function check(label, ok, detail) {
   check('every displayed image loads', broken.length === 0,
     imgs.length + ' images, broken: ' + broken.map(b => b.src).join(', '));
 
-  const removedButRetained = ['cse260-lab.jpg', 'cse350-lab.jpg'];
-  const stillOnDisk = await page.evaluate(async (names) => {
+  // The lab entry was removed entirely, so its images were deleted. They
+  // were verified to be referenced nowhere else before deletion.
+  const removedWithEntry = ['cse260-lab.jpg', 'cse350-lab.jpg'];
+  const goneFromDisk = await page.evaluate(async (names) => {
     const out = [];
     for (const n of names) {
       const r = await fetch('assets/images/' + n, { method: 'HEAD' });
       out.push(n + '=' + r.status);
     }
     return out;
-  }, removedButRetained);
-  check('lab source files are retained on disk (not deleted)',
-    stillOnDisk.every(s => /200$/.test(s)), stillOnDisk.join(', '));
+  }, removedWithEntry);
+  check('lab source images removed with their entry',
+    goneFromDisk.every(s => /404$/.test(s)), goneFromDisk.join(', '));
 
   console.log('--- Project inventory ---');
   // Live projects are rendered as editorial showcases (.showcase__title);
