@@ -198,7 +198,10 @@
      Motion engine
      A single observer reveals elements and staggers their children.
      ====================================================================== */
-  var revealTargets = $$('.rv, [data-reveal], .lines__row');
+  /* Every reveal variant shares this one observer: the section reveals
+     (.rv), the container staggers ([data-reveal]), the masked headline
+     lines (.lines__row) and the product showcases (.rv--shot). */
+  var revealTargets = $$('.rv, [data-reveal], .lines__row, .rv--shot');
 
   function stagger(el) {
     var kids = el.children;

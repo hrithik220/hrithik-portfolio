@@ -1,0 +1,264 @@
+/* ==========================================================================
+   Cinematic editorial sections
+   --------------------------------------------------------------------------
+   The hero, about, research, skills and contact sections are given a
+   larger, more confident composition. Everything here is built from the
+   existing tokens, so the identity stays consistent.
+   ========================================================================== */
+
+/* ---------- Hero ----------------------------------------------------------
+   The opening screen is the one chance to state what this is, so it gets
+   the largest type on the site and a measured band of proof points. */
+.hero {
+  padding-block: clamp(3.5rem, 2rem + 7vw, 8rem) clamp(3rem, 2rem + 4vw, 6rem);
+  min-height: min(92vh, 56rem);
+  display: flex; align-items: center;
+}
+.hero__grid {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, .85fr);
+  gap: clamp(2.5rem, 1rem + 5vw, 5.5rem); align-items: center;
+}
+
+.hero__title {
+  font-size: clamp(2.6rem, 1.3rem + 6.4vw, 6.4rem);
+  line-height: .97;
+  letter-spacing: -.042em;
+  margin-bottom: var(--s-5);
+}
+
+/* The role line sits directly under the headline, set in the mono face so
+   it reads as a caption rather than another paragraph. */
+.hero__role {
+  font-family: var(--mono);
+  font-size: clamp(.78rem, .72rem + .2vw, .92rem);
+  letter-spacing: .06em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  margin-bottom: var(--s-5);
+}
+.hero__bio { max-width: 54ch; margin-bottom: var(--s-6); }
+.hero__cta { gap: .7rem; margin-bottom: var(--s-6); }
+.socials { gap: .5rem; }
+
+/* --- The proof band under the hero ---------------------------------------
+   Four numbers that state the scope of the work. They count up when they
+   enter the viewport, using the existing motion engine. */
+.proof {
+  margin-top: clamp(3rem, 2rem + 4vw, 5rem);
+  padding-top: clamp(1.6rem, 1rem + 2vw, 2.5rem);
+  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, .5rem + 1.6vw, 2rem);
+}
+.proof__item { position: relative; }
+.proof__item + .proof__item { padding-left: clamp(1rem, .5rem + 1.6vw, 2rem); }
+.proof__item + .proof__item::before {
+  content: ''; position: absolute; left: 0; top: .15rem; bottom: .15rem;
+  width: 1px; background: var(--rule);
+}
+.proof__value {
+  display: block;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(1.8rem, 1.2rem + 2.2vw, 3rem);
+  line-height: 1;
+  letter-spacing: -.03em;
+  margin-bottom: .45rem;
+}
+.proof__value sup { font-size: .45em; vertical-align: super; color: var(--accent); }
+.proof__label {
+  display: block;
+  font-size: var(--t-xs);
+  line-height: 1.45;
+  color: var(--ink-3);
+  max-width: 20ch;
+}
+@media (max-width: 760px) {
+  .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 1rem; }
+  .proof__item + .proof__item { padding-left: 0; }
+  .proof__item + .proof__item::before { display: none; }
+  .proof__item:nth-child(n+3) { padding-top: 1.2rem; border-top: 1px solid var(--rule); }
+}
+
+/* ---------- Portrait -----------------------------------------------------
+   The portrait is treated as a plate: a hairline frame, a caption bar, and
+   a soft accent wash behind it rather than a drop shadow. */
+.portrait {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+}
+.portrait::after {
+  /* A warm wash in the lower third, so the portrait sits in the page
+     rather than floating above it. */
+  content: '';
+  position: absolute; inset: auto 0 0; height: 38%;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--canvas) 55%, transparent));
+  pointer-events: none;
+}
+.portrait__caption {
+  position: absolute; inset: auto 0 0; z-index: 2;
+  display: flex; justify-content: space-between; gap: 1rem;
+  padding: 1rem 1.1rem;
+  font-family: var(--mono); font-size: .7rem;
+  letter-spacing: .04em; color: var(--ink-2);
+}
+
+/* ---------- About ---------------------------------------------------------
+   An editorial two-column: a strong statement on the left, the supporting
+   prose and the metrics on the right. */
+.about__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 1rem + 3.5vw, 4.5rem);
+  align-items: start;
+}
+.about__statement {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem);
+  line-height: 1.18;
+  letter-spacing: -.026em;
+  color: var(--ink);
+  margin-bottom: var(--s-5);
+}
+.about__statement em {
+  font-style: italic;
+  color: var(--accent);
+}
+.about__prose p { color: var(--ink-2); margin-bottom: var(--s-4); }
+@media (max-width: 900px) {
+  .about__grid { grid-template-columns: 1fr; gap: var(--s-6); }
+}
+
+/* ---------- Section headings ---------------------------------------------
+   A shared treatment: the eyebrow, a rule, and the heading on one line. */
+.section-head {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: var(--s-6);
+  align-items: end;
+  margin-bottom: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
+}
+.section-head > div:first-child { min-width: 12rem; }
+.section-head__title { max-width: 22ch; }
+.section-head__note {
+  font-size: var(--t-sm);
+  line-height: 1.65;
+  color: var(--ink-2);
+  max-width: 44ch;
+  padding-bottom: .35rem;
+}
+@media (max-width: 860px) {
+  .section-head { grid-template-columns: 1fr; gap: var(--s-4); align-items: start; }
+  .section-head__title { max-width: none; }
+}
+
+/* ---------- Skills --------------------------------------------------------
+   Technologies are grouped by role and presented as a typographic index
+   rather than as percentage bars. */
+.skill-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.skill-group { background: var(--canvas); padding: clamp(1.3rem, 1rem + 1.2vw, 2rem); }
+.skill-group__label {
+  font-family: var(--mono);
+  font-size: .68rem; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: var(--s-3);
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--rule);
+}
+.skill-group__note {
+  font-size: var(--t-sm);
+  line-height: 1.55;
+  color: var(--ink-3);
+  margin-bottom: var(--s-4);
+}
+.skill-group__items {
+  display: flex; flex-wrap: wrap; gap: .45rem;
+}
+.skill-item {
+  display: inline-flex; align-items: baseline; gap: .35rem;
+  font-size: .92rem;
+  color: var(--ink);
+  padding: .32rem .6rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
+}
+.skill-item:hover {
+  border-color: var(--accent-line);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+.skill-item small {
+  font-size: .68rem; color: var(--ink-4); font-family: var(--mono);
+}
+
+/* ---------- Contact -------------------------------------------------------
+   The closing panel gets a strong accent field and a clear action. */
+.contact__panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  padding: clamp(1.8rem, 1.2rem + 3vw, 4rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 1.2rem + 3vw, 4rem);
+  align-items: start;
+}
+.contact__panel::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(38rem 22rem at 88% -20%, var(--accent-soft), transparent 62%),
+    radial-gradient(30rem 18rem at 4% 110%, var(--sun-soft), transparent 60%);
+  pointer-events: none;
+}
+.contact__panel > * { position: relative; z-index: 1; }
+/* Inner column keeps the original contact-list / form split. */
+.contact-grid__inner {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 1rem + 4vw, 4.5rem);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .contact-grid__inner { grid-template-columns: 1fr; gap: var(--s-6); }
+}
+.contact__title {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(1.8rem, 1.2rem + 2.6vw, 3.2rem);
+  line-height: 1.05;
+  letter-spacing: -.032em;
+  margin: var(--s-3) 0 var(--s-4);
+}
+.contact__lede {
+  font-size: var(--t-lead);
+  line-height: 1.58;
+  color: var(--ink-2);
+  max-width: 40ch;
+  margin-bottom: var(--s-6);
+}
+@media (max-width: 900px) {
+  .contact__panel { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-item:hover { transform: none; }
+}

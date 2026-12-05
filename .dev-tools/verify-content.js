@@ -82,18 +82,31 @@ function check(label, ok, detail) {
     stillOnDisk.every(s => /200$/.test(s)), stillOnDisk.join(', '));
 
   console.log('--- Project inventory ---');
+  // Live projects are rendered as editorial showcases (.showcase__title);
+  // source-only projects stay as catalogue cards (.project__title).
   const projects = await page.evaluate(() =>
-    Array.from(document.querySelectorAll('.project__title')).map(t => t.textContent.trim()));
-  const expected = ['NeuraFlow', 'Hridayu', 'Campus Connect Pro', 'Ominelle', 'Hriblet',
-    'Text to Handwritten', 'StudyMate+', 'Avengers Health Monitor', '3D Traffic Simulation',
-    'Traffic Management System', 'Software Quality Prediction',
+    Array.from(document.querySelectorAll('.showcase__title, .project__title, .featured__title'))
+      .map(t => t.textContent.trim()));
+  const expected = ['Blood Lagbe', 'NeuraFlow', 'Hridayu', 'Campus Connect Pro', 'Ominelle',
+    'Hriblet', 'Text to Handwritten', 'StudyMate+', 'Avengers Health Monitor',
+    '3D Traffic Simulation', 'Traffic Management System', 'Software Quality Prediction',
     'Hospital Management System', 'CampusShare'];
   const missing = expected.filter(p => !projects.includes(p));
-  check('all 13 projects present', missing.length === 0 && projects.length === 13,
+  // 13 named projects + Blood Lagbe, which the old layout carried as the
+  // featured case study rather than a grid card.
+  check('all 13 projects present', missing.length === 0 && projects.length === 14,
     projects.length + ' found, missing: ' + missing.join(', '));
 
+  const showcaseCount = await page.evaluate(() =>
+    document.querySelectorAll('.showcase__item').length);
+  check('six live projects presented as showcases', showcaseCount === 6, showcaseCount + ' showcases');
+
+  const cardCount = await page.evaluate(() =>
+    document.querySelectorAll('.project__title').length);
+  check('eight source-only projects kept as catalogue cards', cardCount === 8, cardCount + ' cards');
+
   const featured = await page.evaluate(() => {
-    const f = document.querySelector('.featured__title');
+    const f = document.querySelector('.showcase__title, .featured__title');
     return f ? f.textContent.trim() : null;
   });
   check('featured case study present', !!featured, featured);

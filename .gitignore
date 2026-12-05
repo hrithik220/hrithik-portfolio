@@ -3,6 +3,9 @@ node_modules/
 
 # Local verification artefacts
 shots/
+.dev-tools/shots/
+.dev-tools/index.pre-showcase.bak
+.dev-tools/showcase-block.html
 .vercel/
 
 # Logs

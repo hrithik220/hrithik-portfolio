@@ -46,6 +46,16 @@ async function measureViewport(browser, width, height, label) {
       window.__lcp = entries[entries.length - 1].startTime;
     }).observe({ type: 'largest-contentful-paint', buffered: true });
 
+    // Fallback reader: pulls the buffered LCP entries straight off the
+    // timeline. The observer callback above can miss the final entry
+    // because Chrome delivers LCP in a separate task.
+    window.__readLcp = () => {
+      const entries = performance.getEntriesByType('largest-contentful-paint');
+      if (!entries.length) return window.__lcp || 0;
+      const last = entries[entries.length - 1];
+      return last.renderTime || last.loadTime || last.startTime || window.__lcp || 0;
+    };
+
     window.__fcp = 0;
     new PerformanceObserver(list => {
       window.__fcp = list.getEntries()[0].startTime;
@@ -76,7 +86,7 @@ async function measureViewport(browser, width, height, label) {
   const vitals = await page.evaluate(() => ({
     cls: window.__cls,
     shifts: window.__shifts,
-    lcp: Math.round(window.__lcp),
+    lcp: Math.round(window.__readLcp()),
     fcp: Math.round(window.__fcp),
     longTasks: window.__longTasks,
     domContentLoaded: Math.round(performance.timing.domContentLoadedEventEnd - performance.timing.navigationStart),

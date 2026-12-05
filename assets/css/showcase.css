@@ -1,0 +1,377 @@
+/* ==========================================================================
+   Product showcase system
+   --------------------------------------------------------------------------
+   Every live project is presented the way a technology company introduces
+   a product: a large real screenshot of the actual interface, presented in
+   a browser or device frame, paired with the project's own words.
+
+   Rules this file follows:
+   * The screenshots are genuine captures of the deployed sites.
+   * Frames are drawn with borders and shadows only — no heavy filters.
+   * Every image reserves its box, so nothing shifts on load.
+   * Motion is transform + opacity only, driven by the existing observer.
+   ========================================================================== */
+
+/* ---------- Showcase shell ---------- */
+.showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(3rem, 2rem + 4vw, 6rem);
+  margin-top: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+}
+
+.showcase__item {
+  position: relative;
+  display: grid;
+  /* The visual column is wider than the copy, because the screenshot is
+     the thing worth looking at. */
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: clamp(1.8rem, 1rem + 2.6vw, 3.4rem);
+  align-items: center;
+  padding-top: clamp(2.5rem, 1.6rem + 3vw, 4.5rem);
+  border-top: 1px solid var(--rule);
+}
+.showcase__item:first-child { border-top: 0; padding-top: 0; }
+
+/* Alternate the copy and the visual so the eye travels down the page
+   instead of scanning a column of identical rows. */
+.showcase__item--reverse .showcase__copy { order: 2; }
+.showcase__item--reverse .showcase__visual { order: 1; }
+
+/* ---------- Copy column ---------- */
+.showcase__copy { max-width: 46ch; }
+.showcase__item--wide .showcase__copy { max-width: 44ch; }
+
+.showcase__index {
+  font-family: var(--mono);
+  font-size: .72rem;
+  letter-spacing: .14em;
+  color: var(--ink-4);
+  display: block;
+  margin-bottom: var(--s-3);
+}
+.showcase__kicker {
+  display: flex; align-items: center; gap: .6rem; flex-wrap: wrap;
+  margin-bottom: var(--s-4);
+}
+.showcase__title {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3rem);
+  line-height: 1.04;
+  letter-spacing: -.032em;
+  margin: 0 0 var(--s-4);
+}
+.showcase__kind {
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: .04em;
+  color: var(--ink-3);
+  margin-bottom: var(--s-4);
+}
+/* A short "the problem" line, set apart from the body copy. */
+.showcase__problem {
+  font-size: var(--t-lead);
+  line-height: 1.55;
+  color: var(--ink);
+  margin-bottom: var(--s-4);
+}
+.showcase__body {
+  font-size: var(--t-sm);
+  line-height: 1.68;
+  color: var(--ink-2);
+  margin-bottom: var(--s-5);
+}
+.showcase__actions {
+  display: flex; flex-wrap: wrap; gap: .6rem;
+  margin-bottom: var(--s-4);
+}
+
+/* ---------- Visual column ---------- */
+.showcase__visual { position: relative; min-width: 0; }
+
+/* --- Browser frame -------------------------------------------------------
+   A chrome bar with three dots and a URL pill, holding the screenshot.
+   The frame is drawn with borders only, so it stays cheap to paint. */
+.browser {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  isolation: isolate;
+}
+.browser::after {
+  /* A soft light sweep along the top edge — a single linear gradient,
+     not a blur filter, so it costs nothing to composite. */
+  content: '';
+  position: absolute; inset: 0 0 auto; height: 45%;
+  background: linear-gradient(180deg, rgba(255,255,255,.045), transparent);
+  pointer-events: none;
+  z-index: 4;
+}
+.browser__bar {
+  display: flex; align-items: center; gap: .7rem;
+  padding: .6rem .8rem;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--rule);
+  position: relative; z-index: 3;
+}
+.browser__dots { display: flex; gap: .35rem; flex-shrink: 0; }
+.browser__dots i {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--rule-strong);
+}
+.browser__dots i:nth-child(1) { background: var(--ember-line); }
+.browser__dots i:nth-child(2) { background: var(--sun-line); }
+.browser__dots i:nth-child(3) { background: var(--accent-line); }
+.browser__url {
+  flex: 1; min-width: 0;
+  font-family: var(--mono); font-size: .68rem; color: var(--ink-3);
+  background: var(--fill-soft);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: .22rem .7rem;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.browser__shot {
+  display: block;
+  width: 100%; height: auto;
+  background: var(--surface-2);
+}
+
+/* --- Layered composition --------------------------------------------------
+   The secondary screen sits behind the primary one and peeks out from its
+   right edge. Transform only, so the layer stays on the GPU.
+   The container reserves the offset space so the peek never collides with
+   the copy column. */
+.compose { position: relative; }
+.compose__main { position: relative; z-index: 2; }
+.compose__back {
+  position: absolute;
+  z-index: 1;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-lg);
+  background: var(--surface);
+  opacity: .95;
+}
+.compose__back img { display: block; width: 100%; height: auto; }
+
+/* The second screen peeks out from behind the right edge.
+   The main frame is narrowed and anchored left, and the second screen
+   is wider than the gutter so a clear band of it stays visible —
+   the layered effect reads as two screens, and neither reaches into
+   the copy column. */
+.compose--behind-right { position: relative; padding-right: 16%; }
+.compose--behind-right .compose__main {
+  width: 100%;
+  z-index: 2;
+}
+.compose--behind-right .compose__back {
+  top: 16%;
+  right: 0;
+  width: 72%;
+  transform: scale(.96); transform-origin: top right;
+  z-index: 1;
+}
+
+/* --- Device mockups ------------------------------------------------------ */
+.device {
+  position: relative;
+  border-radius: 2.2rem;
+  padding: .55rem;
+  background: var(--surface-2);
+  border: 1px solid var(--rule-strong);
+  box-shadow: var(--shadow-lg);
+  width: min(280px, 74%);
+  margin-inline: auto;
+}
+.device::before {
+  /* The speaker slot. */
+  content: '';
+  position: absolute; top: .95rem; left: 50%; transform: translateX(-50%);
+  width: 34%; height: 4px; border-radius: 999px;
+  background: var(--rule-strong);
+  z-index: 3;
+}
+.device__screen {
+  position: relative;
+  border-radius: 1.75rem;
+  overflow: hidden;
+  background: var(--canvas);
+  aspect-ratio: 720 / 1558;
+}
+.device__screen img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* A desktop frame paired with a phone, side by side. */
+.devices {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, .62fr);
+  gap: clamp(.8rem, .4rem + 1.4vw, 1.6rem);
+  align-items: end;
+}
+.devices .device { width: 100%; margin-bottom: -7%; }
+
+/* --- Showcase caption strip ---------------------------------------------- */
+.shot-note {
+  display: flex; align-items: center; gap: .55rem;
+  font-family: var(--mono); font-size: .68rem;
+  letter-spacing: .06em; color: var(--ink-4);
+  margin-top: var(--s-3);
+}
+.shot-note::before {
+  content: ''; width: 18px; height: 1px; background: var(--rule-strong);
+}
+
+/* ---------- Live badge on the visual ---------- */
+.showcase__live {
+  position: absolute; top: var(--s-4); right: var(--s-4); z-index: 5;
+  display: inline-flex; align-items: center; gap: .45rem;
+  font-family: var(--mono); font-size: .66rem; letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-radius: 999px;
+  padding: .3rem .7rem;
+  box-shadow: var(--shadow-sm);
+}
+.showcase__live i {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent-ink);
+  animation: pulse 2.6s var(--ease) infinite;
+}
+
+/* ---------- Intro block ---------- */
+.showcase-intro {
+  margin-top: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+  padding-bottom: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  border-bottom: 1px solid var(--rule);
+  max-width: 60ch;
+}
+.showcase-intro__title {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(1.6rem, 1.1rem + 2vw, 2.6rem);
+  line-height: 1.08;
+  letter-spacing: -.028em;
+  margin: var(--s-3) 0 var(--s-3);
+}
+.showcase-intro__body {
+  font-size: var(--t-sm);
+  line-height: 1.66;
+  color: var(--ink-2);
+  max-width: 52ch;
+}
+
+/* ---------- The group heading for source-only projects ---------- */
+.group-head {
+  margin-top: clamp(3rem, 2rem + 4vw, 5.5rem);
+  padding-top: clamp(2rem, 1.4rem + 2vw, 3rem);
+  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-5);
+  align-items: end;
+}
+.group-head__title {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.2rem);
+  letter-spacing: -.028em;
+  line-height: 1.1;
+  margin-top: var(--s-3);
+}
+.group-head__body {
+  font-size: var(--t-sm);
+  line-height: 1.66;
+  color: var(--ink-2);
+  max-width: 46ch;
+}
+@media (max-width: 760px) {
+  .group-head { grid-template-columns: 1fr; }
+}
+
+/* ---------- Source-only project cards ---------- */
+.projects { border-top: 0; }
+.project {
+  background: var(--canvas);
+  transition: background-color .22s var(--ease);
+}
+.project:hover { background: var(--surface); }
+
+/* A quiet index rule that reads as a catalogue rather than a card grid. */
+.project__index {
+  font-variant-numeric: tabular-nums;
+  transition: color .22s var(--ease);
+}
+.project:hover .project__index { color: var(--sun); }
+
+/* A thin accent rule that grows under the title on hover. */
+.project__title { position: relative; display: inline-block; }
+.project__title::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: -.3rem; height: 1px;
+  background: var(--accent);
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.project:hover .project__title::after { transform: scaleX(1); }
+
+.project__desc { font-size: var(--t-sm); line-height: 1.66; }
+
+/* ---------- Responsive ---------------------------------------------------
+   Below 1000px the two columns collapse to one and the copy comes first,
+   so the argument for the project is read before the screenshot. */
+@media (max-width: 1000px) {
+  .showcase__item { grid-template-columns: minmax(0, 1fr); }
+  .showcase__item--reverse .showcase__copy { order: 1; }
+  .showcase__item--reverse .showcase__visual { order: 2; }
+  .showcase__copy { max-width: 62ch; }
+}
+
+@media (max-width: 620px) {
+  .showcase__item { padding-top: 2.2rem; gap: 1.4rem; }
+  .showcase__actions .btn { flex: 1 1 auto; justify-content: center; }
+  .browser__bar { padding: .5rem .6rem; gap: .5rem; }
+  .browser__url { font-size: .62rem; }
+  .device { width: min(250px, 68%); }
+  .devices { grid-template-columns: 1fr; }
+  .devices .device { width: min(230px, 58%); margin: 0 auto; }
+  /* The layered composition becomes a stacked pair — no overlap on phones. */
+  .compose--behind-right { padding-right: 0; padding-bottom: 0; }
+  .compose--behind-right .compose__back {
+    position: static; width: auto; transform: none;
+    margin-top: var(--s-3); opacity: 1;
+  }
+}
+
+/* ---------- Motion ------------------------------------------------------
+   The showcase visuals lift and settle as they enter the viewport. This is
+   a transform on a composited layer, so it does not cost a repaint. */
+.rv--shot { opacity: 0; transform: translate3d(0, 34px, 0) scale(.985); }
+.rv--shot { transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out); }
+.rv--shot.is-in { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+
+/* The screenshot inside the frame is revealed by a wipe, which reads as
+   the product loading into place. */
+.shot-reveal { position: relative; overflow: hidden; }
+.shot-reveal::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--surface-2);
+  transform-origin: bottom;
+  transform: scaleY(1);
+  transition: transform var(--dur-4) var(--ease-out) .1s;
+  pointer-events: none;
+  z-index: 2;
+}
+.is-in .shot-reveal::after, .shot-reveal.is-in::after { transform: scaleY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rv--shot { opacity: 1; transform: none; }
+  .shot-reveal::after { display: none; }
+  .compose__back { transform: none !important; }
+}

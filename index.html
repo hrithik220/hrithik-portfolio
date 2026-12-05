@@ -42,6 +42,8 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
 
 <link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/showcase.css">
+<link rel="stylesheet" href="assets/css/editorial.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314161a'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' fill='%23fff' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
 
 <script>
@@ -209,6 +211,25 @@
         <span>BRACU CSE</span>
       </div>
     </div>
+
+    <div class="proof" data-reveal>
+      <div class="proof__item">
+        <b class="proof__value count" data-count="13">13</b>
+        <span class="proof__label">Shipped projects, six of them live</span>
+      </div>
+      <div class="proof__item">
+        <b class="proof__value count" data-count="2879">2,879</b>
+        <span class="proof__label">Cardiac MRI series in the thesis model</span>
+      </div>
+      <div class="proof__item">
+        <b class="proof__value count" data-count="84.13" data-suffix="%">84.13%</b>
+        <span class="proof__label">Best test accuracy on cardiac classification</span>
+      </div>
+      <div class="proof__item">
+        <b class="proof__value">3<sup>rd</sup></b>
+        <span class="proof__label">Place at the Aethermind 2026 competition</span>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -216,17 +237,24 @@
 <section class="section" id="about">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow eyebrow--accent">01 — About</span>
-      <h2>An engineer who prefers working systems to working demos.</h2>
-      <p class="lead">
+      <div>
+        <span class="eyebrow eyebrow--accent">01 — About</span>
+        <h2 class="section-head__title">An engineer who prefers working systems to working demos.</h2>
+      </div>
+      <p class="section-head__note">
         I'm a Computer Science and Engineering undergraduate at BRAC University. Most of my
         work starts as a course requirement and ends as something I keep running — a Laravel
         marketplace, a research model with an explainability layer, a bin that sorts its own waste.
       </p>
     </div>
 
-    <div class="two-col">
-      <div class="prose">
+    <div class="about__grid">
+      <div class="about__prose">
+        <p class="about__statement">
+          My strongest work sits at the seam between
+          <em>software architecture and the domain it serves</em>.
+        </p>
+        <div class="prose">
         <p>
           My strongest work sits at the seam between <strong>software architecture and the domain
           it serves</strong>. For <a class="link" href="https://blood-lagbe-7twz.onrender.com/" target="_blank" rel="noopener">Blood Lagbe</a>
@@ -247,6 +275,7 @@
           because I want to understand the whole path from a sensor reading to a decision. That is
           the same path a web request takes, just with worse error messages.
         </p>
+        </div>
       </div>
 
       <aside>
@@ -276,55 +305,355 @@
       </p>
     </div>
 
-    <!-- Featured: Blood Lagbe -->
-    <article class="featured rv">
-      <div>
-        <div class="featured__meta">
-          <span class="badge badge--live">Live · Production platform</span>
-        </div>
-        <h3 class="featured__title">Blood Lagbe</h3>
-        <p class="lead" style="font-size:1rem;max-width:56ch">
-          A blood donation network for Bangladesh that connects people who need blood urgently
-          with nearby donors. Built end-to-end on Laravel with a PostgreSQL datastore, Blade
-          templates and a responsive Tailwind interface.
-        </p>
-        <p class="prose" style="font-size:.9rem;margin-top:.9rem">
-          The engineering problem was modelling urgency: requests are typed by component and
-          blood group, donors are filtered by availability and proximity, and the request state
-          machine has to prevent a single donor from being dispatched twice in a race. Roles,
-          validation and the donor-request join were designed together so that a request posted
-          in the evening resolves correctly on a phone the next morning.
-        </p>
-        <div class="tags" style="margin-top:1.1rem">
-          <span class="tag">PHP</span>
-          <span class="tag">Laravel</span>
-          <span class="tag">Blade</span>
-          <span class="tag">Tailwind CSS</span>
-          <span class="tag">PostgreSQL</span>
-          <span class="tag">REST</span>
-        </div>
-      </div>
+        <!-- ==== SHOWCASE:START ==== -->
+        <div class="showcase-intro rv">
+      <p class="eyebrow eyebrow--accent">Shipped &amp; live</p>
+      <h3 class="showcase-intro__title">Six products, running on the public internet.</h3>
+      <p class="showcase-intro__body">
+        Each of the projects below is deployed and reachable right now. The screens are
+        captured from the live sites, not mock-ups.
+      </p>
+    </div>
 
-      <div class="featured__aside">
-        <dl class="featured__facts">
-          <div><dt>Stack</dt><dd>Laravel · PostgreSQL</dd></div>
-          <div><dt>Role</dt><dd>Design &amp; full development</dd></div>
-          <div><dt>Source</dt><dd><a class="link link--accent" href="https://github.com/hrithik220/blood-lagbe" target="_blank" rel="noopener">github.com/hrithik220/blood-lagbe</a></dd></div>
-        </dl>
-        <div class="featured__actions">
-          <a class="btn btn--primary" href="https://blood-lagbe-7twz.onrender.com/" target="_blank" rel="noopener">
-            Visit platform <svg><use href="#i-external"/></svg>
-          </a>
-          <a class="btn btn--ghost" href="https://github.com/hrithik220/blood-lagbe" target="_blank" rel="noopener">
-            <svg><use href="#i-github-stroke"/></svg> Source
-          </a>
+<div class="showcase">
+
+      <!-- Blood Lagbe — the platform showcase: full-width browser frame with
+           a second screen layered behind it. -->
+      <article class="showcase__item showcase__item--wide rv" id="showcase-blood-lagbe">
+        <div class="showcase__visual rv--shot" data-parallax="0.03">
+          <div class="compose compose--behind-right">
+            <div class="compose__main browser shot-reveal">
+              <span class="showcase__live"><i></i> Live</span>
+              <div class="browser__bar">
+                <span class="browser__dots"><i></i><i></i><i></i></span>
+                <span class="browser__url">blood-lagbe-7twz.onrender.com</span>
+              </div>
+              <img class="browser__shot"
+                   src="assets/images/projects/blood-lagbe-desktop.webp"
+                   alt="Blood Lagbe homepage: a search field for finding a blood donor by blood group and district, with live counters for donors, requests served, lives helped and districts covered."
+                   width="1600" height="1000" loading="lazy" decoding="async">
+            </div>
+            <div class="compose__back browser">
+              <div class="browser__bar">
+                <span class="browser__dots"><i></i><i></i><i></i></span>
+                <span class="browser__url">blood-lagbe · how it works</span>
+              </div>
+              <img src="assets/images/projects/blood-lagbe-dashboard.webp"
+                   alt="The Blood Lagbe donation flow, shown as four steps from a blood request through donor matching and hospital confirmation."
+                   width="1600" height="1000" loading="lazy" decoding="async">
+            </div>
+          </div>
+          <p class="shot-note">Captured from the live deployment</p>
         </div>
-        <p class="note">
-          Hosted on Render's free tier — the instance sleeps between visits, so the first
-          load can take 30–50 seconds while it wakes up.
-        </p>
+
+        <div class="showcase__copy" data-reveal>
+          <span class="showcase__index">01 / Featured platform</span>
+          <div class="showcase__kicker">
+            <span class="badge badge--live">Live · Production platform</span>
+          </div>
+          <h3 class="showcase__title">Blood Lagbe</h3>
+          <p class="showcase__kind">Laravel · PostgreSQL · Blade · Tailwind CSS</p>
+          <p class="showcase__problem">
+            A blood donation network for Bangladesh that connects people who need blood
+            urgently with nearby donors. Built end-to-end on Laravel with a PostgreSQL
+            datastore, Blade templates and a responsive Tailwind interface.
+          </p>
+          <p class="showcase__body">
+            The engineering problem was modelling urgency: requests are typed by component
+            and blood group, donors are filtered by availability and proximity, and the request
+            state machine has to prevent a single donor from being dispatched twice in a race.
+            Roles, validation and the donor-request join were designed together so that a
+            request posted in the evening resolves correctly on a phone the next morning.
+          </p>
+          <div class="tags">
+            <span class="tag">PHP</span>
+            <span class="tag">Laravel</span>
+            <span class="tag">Blade</span>
+            <span class="tag">Tailwind CSS</span>
+            <span class="tag">PostgreSQL</span>
+            <span class="tag">REST</span>
+          </div>
+          <div class="showcase__actions">
+            <a class="btn btn--primary" href="https://blood-lagbe-7twz.onrender.com/" target="_blank" rel="noopener">
+              Visit platform <svg><use href="#i-external"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="https://github.com/hrithik220/blood-lagbe" target="_blank" rel="noopener">
+              <svg><use href="#i-github-stroke"/></svg> Source
+            </a>
+          </div>
+          <p class="note">
+            Hosted on Render's free tier — the instance sleeps between visits, so the first
+            load can take 30–50 seconds while it wakes up.
+          </p>
+        </div>
+      </article>
+
+      <!-- Hridayu — desktop and mobile presented together. -->
+      <article class="showcase__item showcase__item--reverse rv" id="showcase-hridayu">
+        <div class="showcase__visual rv--shot">
+          <div class="devices">
+            <div class="browser shot-reveal">
+              <span class="showcase__live"><i></i> Live</span>
+              <div class="browser__bar">
+                <span class="browser__dots"><i></i><i></i><i></i></span>
+                <span class="browser__url">hridayu.vercel.app</span>
+              </div>
+              <img class="browser__shot"
+                   src="assets/images/projects/hridayu-desktop.webp"
+                   alt="Hridayu: a cardiac screening platform whose landing page shows an ECG trace and the headline 'Cardiac screening for every district'."
+                   width="1600" height="1000" loading="lazy" decoding="async">
+            </div>
+            <div class="device">
+              <div class="device__screen">
+                <img src="assets/images/projects/hridayu-mobile.webp"
+                     alt="The Hridayu mobile interface, showing the patient intake and screening flow on a phone."
+                     width="720" height="1558" loading="lazy" decoding="async">
+              </div>
+            </div>
+          </div>
+          <p class="shot-note">Desktop and mobile, captured from the live deployment</p>
+        </div>
+
+        <div class="showcase__copy" data-reveal>
+          <span class="showcase__index">02 / Applied research</span>
+          <div class="showcase__kicker">
+            <span class="badge badge--prototype">Aethermind 2026</span>
+            <span class="badge badge--live">Live</span>
+          </div>
+          <h3 class="showcase__title">Hridayu</h3>
+          <p class="showcase__kind">React · TensorFlow · Grad-CAM · PostgreSQL</p>
+          <p class="showcase__problem">
+            An AI-assisted cardiac screening and specialist-referral platform for Bangladesh,
+            built on the findings of my thesis. A clinic uploads a cardiac MRI series, the hybrid
+            model returns a Normal/Sick prediction with a confidence score and a Grad-CAM heatmap,
+            and the case is triaged Red, Amber or Green for cardiologist review. Low-confidence
+            cases always route to a human — the model assists, the doctor decides.
+          </p>
+          <div class="showcase__actions">
+            <a class="btn btn--primary" href="https://hridayu.vercel.app/" target="_blank" rel="noopener">
+              Open the app <svg><use href="#i-external"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="https://github.com/hrithik220/hridayu" target="_blank" rel="noopener">
+              <svg><use href="#i-github-stroke"/></svg> Source
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Ominelle — the storefront, presented large with its collection view
+           layered behind. -->
+      <article class="showcase__item showcase__item--wide rv" id="showcase-ominelle">
+        <div class="showcase__visual rv--shot" data-parallax="0.025">
+          <div class="compose compose--behind-right">
+            <div class="compose__main browser shot-reveal">
+              <span class="showcase__live"><i></i> Live</span>
+              <div class="browser__bar">
+                <span class="browser__dots"><i></i><i></i><i></i></span>
+                <span class="browser__url">ominelle.vercel.app</span>
+              </div>
+              <img class="browser__shot"
+                   src="assets/images/projects/ominelle-desktop.webp"
+                   alt="Ominelle, a jewellery storefront: a full product hero with the collection grid below showing items priced in Bangladeshi taka and a cart badge in the navigation."
+                   width="1600" height="1000" loading="lazy" decoding="async">
+            </div>
+            <div class="compose__back browser">
+              <div class="browser__bar">
+                <span class="browser__dots"><i></i><i></i><i></i></span>
+                <span class="browser__url">ominelle · collection</span>
+              </div>
+              <img src="assets/images/projects/ominelle-collection.webp"
+                   alt="The Ominelle collection page listing jewellery products in a multi-column layout with prices in taka."
+                   width="1600" height="1000" loading="lazy" decoding="async">
+            </div>
+          </div>
+          <p class="shot-note">Captured from the live deployment</p>
+        </div>
+
+        <div class="showcase__copy" data-reveal>
+          <span class="showcase__index">03 / Commerce</span>
+          <div class="showcase__kicker">
+            <span class="badge badge--live">Live</span>
+          </div>
+          <h3 class="showcase__title">Ominelle</h3>
+          <p class="showcase__kind">HTML · CSS · JavaScript · E-commerce</p>
+          <p class="showcase__problem">
+            A production e-commerce platform for a jewellery brand, with a responsive product
+            catalogue, structured product pages and a customer-facing ordering flow. Built as a
+            real storefront rather than a catalogue demo.
+          </p>
+          <div class="showcase__actions">
+            <a class="btn btn--primary" href="https://ominelle.vercel.app/" target="_blank" rel="noopener">
+              Visit the store <svg><use href="#i-external"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="https://github.com/hrithik220/ominelle" target="_blank" rel="noopener">
+              <svg><use href="#i-github-stroke"/></svg> Source
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- StudyMate+ — a compact showcase with the phone mock-up. -->
+      <article class="showcase__item showcase__item--reverse rv" id="showcase-studymate">
+        <div class="showcase__visual rv--shot">
+          <div class="devices">
+            <div class="browser shot-reveal">
+              <span class="showcase__live"><i></i> Live</span>
+              <div class="browser__bar">
+                <span class="browser__dots"><i></i><i></i><i></i></span>
+                <span class="browser__url">hrithik220.github.io/studymate</span>
+              </div>
+              <img class="browser__shot"
+                   src="assets/images/projects/studymate-desktop.webp"
+                   alt="StudyMate+ interface with tabs for flashcards, quizzes and a focus timer, and a panel for generating flashcards from pasted notes."
+                   width="1600" height="1000" loading="lazy" decoding="async">
+            </div>
+            <div class="device">
+              <div class="device__screen">
+                <img src="assets/images/projects/studymate-mobile.webp"
+                     alt="The StudyMate+ mobile layout with the flashcard generator."
+                     width="720" height="1558" loading="lazy" decoding="async">
+              </div>
+            </div>
+          </div>
+          <p class="shot-note">Captured from the live deployment</p>
+        </div>
+
+        <div class="showcase__copy" data-reveal>
+          <span class="showcase__index">04 / Productivity</span>
+          <div class="showcase__kicker">
+            <span class="badge badge--live">Live</span>
+          </div>
+          <h3 class="showcase__title">StudyMate+</h3>
+          <p class="showcase__kind">JavaScript · AI · HTML · CSS</p>
+          <p class="showcase__problem">
+            A study companion that turns notes into AI-generated flashcards, builds interactive
+            quizzes from material and includes a focus timer, so revision sessions are structured
+            around one tool instead of several.
+          </p>
+          <div class="showcase__actions">
+            <a class="btn btn--primary" href="https://hrithik220.github.io/studymate/" target="_blank" rel="noopener">
+              Open the app <svg><use href="#i-external"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="https://github.com/hrithik220/studymate" target="_blank" rel="noopener">
+              <svg><use href="#i-github-stroke"/></svg> Source
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Text to Handwritten — the tool interface, large. -->
+      <article class="showcase__item showcase__item--wide rv" id="showcase-text-to-handwritten">
+        <div class="showcase__visual rv--shot" data-parallax="0.02">
+          <div class="compose compose--behind-right">
+            <div class="compose__main browser shot-reveal">
+              <span class="showcase__live"><i></i> Live</span>
+              <div class="browser__bar">
+                <span class="browser__dots"><i></i><i></i><i></i></span>
+                <span class="browser__url">text-to-handwritten-hrithik.vercel.app</span>
+              </div>
+              <img class="browser__shot"
+                   src="assets/images/projects/text-to-handwritten-desktop.webp"
+                   alt="Text to Handwriting: a control panel for choosing a handwriting font, ink colour and paper style beside the rendered handwritten page."
+                   width="1600" height="1000" loading="lazy" decoding="async">
+            </div>
+            <div class="compose__back browser">
+              <div class="browser__bar">
+                <span class="browser__dots"><i></i><i></i><i></i></span>
+                <span class="browser__url">text-to-handwritten · mobile</span>
+              </div>
+              <img src="assets/images/projects/text-to-handwritten-mobile.webp"
+                   alt="The mobile layout of the Text to Handwriting tool with the settings controls stacked above the output."
+                   width="720" height="1558" loading="lazy" decoding="async">
+            </div>
+          </div>
+          <p class="shot-note">Captured from the live deployment</p>
+        </div>
+
+        <div class="showcase__copy" data-reveal>
+          <span class="showcase__index">05 / Tooling</span>
+          <div class="showcase__kicker">
+            <span class="badge badge--live">Live</span>
+          </div>
+          <h3 class="showcase__title">Text to Handwritten</h3>
+          <p class="showcase__kind">JavaScript · Canvas · CSS · Web fonts</p>
+          <p class="showcase__problem">
+            Converts typed text into realistic handwritten page images. Supports custom handwriting
+            fonts, multiple ink colours and paper styles, rendering the output to canvas so the
+            result is a usable page image rather than styled text.
+          </p>
+          <div class="showcase__actions">
+            <a class="btn btn--primary" href="https://text-to-handwritten-hrithik.vercel.app/" target="_blank" rel="noopener">
+              Open the tool <svg><use href="#i-external"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="https://github.com/hrithik220/text-to-handwritten" target="_blank" rel="noopener">
+              <svg><use href="#i-github-stroke"/></svg> Source
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Avengers Health Monitor — the dashboard, with the phone mock-up. -->
+      <article class="showcase__item showcase__item--reverse rv" id="showcase-avengers">
+        <div class="showcase__visual rv--shot">
+          <div class="devices">
+            <div class="browser shot-reveal">
+              <span class="showcase__live"><i></i> Live</span>
+              <div class="browser__bar">
+                <span class="browser__dots"><i></i><i></i><i></i></span>
+                <span class="browser__url">hrithik220.github.io/avengers-health-monitor</span>
+              </div>
+              <img class="browser__shot"
+                   src="assets/images/projects/avengers-dashboard.webp"
+                   alt="The Avengers Health Monitor dashboard, showing hydration, calorie, sleep and activity trackers with an activity log and an add-water control."
+                   width="1600" height="1000" loading="lazy" decoding="async">
+            </div>
+            <div class="device">
+              <div class="device__screen">
+                <img src="assets/images/projects/avengers-mobile.webp"
+                     alt="The Avengers Health Monitor on a phone, showing the daily tracker rings."
+                     width="720" height="1558" loading="lazy" decoding="async">
+              </div>
+            </div>
+          </div>
+          <p class="shot-note">Captured from the live deployment</p>
+        </div>
+
+        <div class="showcase__copy" data-reveal>
+          <span class="showcase__index">06 / Health</span>
+          <div class="showcase__kicker">
+            <span class="badge badge--live">Live</span>
+          </div>
+          <h3 class="showcase__title">Avengers Health Monitor</h3>
+          <p class="showcase__kind">HTML · CSS · JavaScript · Charting</p>
+          <p class="showcase__problem">
+            A health monitoring application with interactive tracking and real-time interface
+            updates, built as a front-end exercise in live state management and responsive
+            visualisation.
+          </p>
+          <div class="showcase__actions">
+            <a class="btn btn--primary" href="https://hrithik220.github.io/avengers-health-monitor" target="_blank" rel="noopener">
+              Open the app <svg><use href="#i-external"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="https://github.com/hrithik220/avengers-health-monitor" target="_blank" rel="noopener">
+              <svg><use href="#i-github-stroke"/></svg> Source
+            </a>
+          </div>
+        </div>
+      </article>
+
+    </div>
+    <!-- ==== SHOWCASE:END ==== -->
+
+    <div class="group-head rv">
+      <div>
+        <p class="eyebrow">Source-only projects</p>
+        <h3 class="group-head__title">Also built, from the repository.</h3>
       </div>
-    </article>
+      <p class="group-head__body">
+        These eight are course and research projects with no public deployment. The source
+        is public on GitHub, and the README for each one covers the approach.
+      </p>
+    </div>
 
     <div class="projects">
       <!-- NeuraFlow -->
@@ -359,37 +688,6 @@
       </article>
 
       <!-- Hridayu -->
-      <article class="project rv">
-        <div class="project__head">
-          <div>
-            <h3 class="project__title">Hridayu</h3>
-            <p class="project__kind">AI screening · React · competition prototype</p>
-          </div>
-          <span class="project__index">02</span>
-        </div>
-        <p class="project__desc">
-          An AI-assisted cardiac screening and specialist-referral platform for Bangladesh,
-          built on the findings of my thesis. A clinic uploads a cardiac MRI series, the hybrid
-          model returns a Normal/Sick prediction with a confidence score and a Grad-CAM heatmap,
-          and the case is triaged Red, Amber or Green for cardiologist review. Low-confidence
-          cases always route to a human — the model assists, the doctor decides.
-        </p>
-        <div class="tags">
-          <span class="tag">React</span><span class="tag">TensorFlow</span><span class="tag">Grad-CAM</span>
-          <span class="tag">PostgreSQL</span>
-        </div>
-        <div class="project__foot">
-          <div class="project__links">
-            <a class="chip-link chip-link--primary" href="https://hridayu.vercel.app/" target="_blank" rel="noopener">
-              Live app <svg><use href="#i-external"/></svg>
-            </a>
-            <a class="chip-link" href="https://github.com/hrithik220/hridayu" target="_blank" rel="noopener">
-              Source <svg><use href="#i-github-stroke"/></svg>
-            </a>
-          </div>
-          <span class="badge badge--prototype">Aethermind 2026</span>
-        </div>
-      </article>
 
       <!-- Campus Connect Pro -->
       <article class="project rv">
@@ -421,35 +719,6 @@
       </article>
 
       <!-- Ominelle -->
-      <article class="project rv">
-        <div class="project__head">
-          <div>
-            <h3 class="project__title">Ominelle</h3>
-            <p class="project__kind">E-commerce · jewellery retail</p>
-          </div>
-          <span class="project__index">04</span>
-        </div>
-        <p class="project__desc">
-          A production e-commerce platform for a jewellery brand, with a responsive product
-          catalogue, structured product pages and a customer-facing ordering flow. Built as a
-          real storefront rather than a catalogue demo.
-        </p>
-        <div class="tags">
-          <span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span>
-          <span class="tag">E-commerce</span>
-        </div>
-        <div class="project__foot">
-          <div class="project__links">
-            <a class="chip-link chip-link--primary" href="https://ominelle.vercel.app/" target="_blank" rel="noopener">
-              Live site <svg><use href="#i-external"/></svg>
-            </a>
-            <a class="chip-link" href="https://github.com/hrithik220/ominelle" target="_blank" rel="noopener">
-              Source <svg><use href="#i-github-stroke"/></svg>
-            </a>
-          </div>
-          <span class="badge badge--live">Live</span>
-        </div>
-      </article>
 
       <!-- Hriblet -->
       <article class="project rv">
@@ -481,97 +750,10 @@
       </article>
 
       <!-- Text to Handwritten -->
-      <article class="project rv">
-        <div class="project__head">
-          <div>
-            <h3 class="project__title">Text to Handwritten</h3>
-            <p class="project__kind">Web tool · Canvas rendering</p>
-          </div>
-          <span class="project__index">06</span>
-        </div>
-        <p class="project__desc">
-          Converts typed text into realistic handwritten page images. Supports custom handwriting
-          fonts, multiple ink colours and paper styles, rendering the output to canvas so the
-          result is a usable page image rather than styled text.
-        </p>
-        <div class="tags">
-          <span class="tag">JavaScript</span><span class="tag">Canvas</span><span class="tag">CSS</span>
-          <span class="tag">Web fonts</span>
-        </div>
-        <div class="project__foot">
-          <div class="project__links">
-            <a class="chip-link chip-link--primary" href="https://text-to-handwritten-hrithik.vercel.app/" target="_blank" rel="noopener">
-              Live app <svg><use href="#i-external"/></svg>
-            </a>
-            <a class="chip-link" href="https://github.com/hrithik220/text-to-handwritten" target="_blank" rel="noopener">
-              Source <svg><use href="#i-github-stroke"/></svg>
-            </a>
-          </div>
-          <span class="badge badge--live">Live</span>
-        </div>
-      </article>
 
       <!-- StudyMate+ -->
-      <article class="project rv">
-        <div class="project__head">
-          <div>
-            <h3 class="project__title">StudyMate+</h3>
-            <p class="project__kind">Study tool · flashcards &amp; quizzes</p>
-          </div>
-          <span class="project__index">07</span>
-        </div>
-        <p class="project__desc">
-          A study companion that turns notes into AI-generated flashcards, builds interactive
-          quizzes from material and includes a focus timer, so revision sessions are structured
-          around one tool instead of several.
-        </p>
-        <div class="tags">
-          <span class="tag">JavaScript</span><span class="tag">AI</span><span class="tag">HTML</span>
-          <span class="tag">CSS</span>
-        </div>
-        <div class="project__foot">
-          <div class="project__links">
-            <a class="chip-link chip-link--primary" href="https://hrithik220.github.io/studymate/" target="_blank" rel="noopener">
-              Live app <svg><use href="#i-external"/></svg>
-            </a>
-            <a class="chip-link" href="https://github.com/hrithik220/studymate" target="_blank" rel="noopener">
-              Source <svg><use href="#i-github-stroke"/></svg>
-            </a>
-          </div>
-          <span class="badge badge--live">Live</span>
-        </div>
-      </article>
 
       <!-- Avengers Health Monitor -->
-      <article class="project rv">
-        <div class="project__head">
-          <div>
-            <h3 class="project__title">Avengers Health Monitor</h3>
-            <p class="project__kind">Health tracking · interactive UI</p>
-          </div>
-          <span class="project__index">08</span>
-        </div>
-        <p class="project__desc">
-          A health monitoring application with interactive tracking and real-time interface
-          updates, built as a front-end exercise in live state management and responsive
-          visualisation.
-        </p>
-        <div class="tags">
-          <span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span>
-          <span class="tag">Charting</span>
-        </div>
-        <div class="project__foot">
-          <div class="project__links">
-            <a class="chip-link chip-link--primary" href="https://hrithik220.github.io/avengers-health-monitor" target="_blank" rel="noopener">
-              Live app <svg><use href="#i-external"/></svg>
-            </a>
-            <a class="chip-link" href="https://github.com/hrithik220/avengers-health-monitor" target="_blank" rel="noopener">
-              Source <svg><use href="#i-github-stroke"/></svg>
-            </a>
-          </div>
-          <span class="badge badge--live">Live</span>
-        </div>
-      </article>
 
       <!-- 3D Traffic Simulation -->
       <article class="project rv">
@@ -724,9 +906,11 @@
 <section class="section" id="research">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow eyebrow--accent">03 — Research</span>
-      <h2>B.Sc. thesis: a sequence-aware model for cardiac MRI</h2>
-      <p class="lead">
+      <div>
+        <span class="eyebrow eyebrow--accent">03 — Research</span>
+        <h2 class="section-head__title">B.Sc. thesis: a sequence-aware model for cardiac MRI</h2>
+      </div>
+      <p class="section-head__note">
         A supervised research project in medical imaging, built at the Department of CSE,
         BRAC University with a five-member team.
       </p>
@@ -820,9 +1004,11 @@
 <section class="section section--alt" id="hardware">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow eyebrow--accent">04 — Embedded systems</span>
-      <h2>Hardware that has to work in the real world</h2>
-      <p class="lead">
+      <div>
+        <span class="eyebrow eyebrow--accent">04 — Embedded systems</span>
+        <h2 class="section-head__title">Hardware that has to work in the real world</h2>
+      </div>
+      <p class="section-head__note">
         Coursework projects at BRAC University where the firmware, the circuit and the
         operating cost all had to be right. Figures are measured, not estimated.
       </p>
@@ -981,97 +1167,135 @@
 <section class="section" id="skills">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow eyebrow--accent">05 — Skills</span>
-      <h2>Tools I reach for</h2>
-      <p class="lead">
+      <div>
+        <span class="eyebrow eyebrow--accent">05 — Skills</span>
+        <h2 class="section-head__title">Tools I reach for</h2>
+      </div>
+      <p class="section-head__note">
         Grouped by what I actually use them for. I have deliberately not put proficiency
         percentages on these — a list of technologies is more useful than a made-up score.
       </p>
     </div>
 
-    <div class="skills">
+    <div class="skills skill-groups">
       <div class="skill-group rv">
-        <h3>Programming languages</h3>
-        <p>Primary languages I build in, ordered by how much I use them.</p>
-        <div class="tags">
-          <span class="tag">PHP</span><span class="tag">JavaScript</span><span class="tag">Python</span>
-          <span class="tag">C</span><span class="tag">Java</span><span class="tag">SQL</span>
-          <span class="tag">8086 Assembly</span>
+        <h3 class="skill-group__label">Programming languages</h3>
+        <p class="skill-group__note">Primary languages I build in, ordered by how much I use them.</p>
+        <div class="skill-group__items">
+          <span class="skill-item">PHP</span>
+          <span class="skill-item">JavaScript</span>
+          <span class="skill-item">Python</span>
+          <span class="skill-item">C</span>
+          <span class="skill-item">Java</span>
+          <span class="skill-item">SQL</span>
+          <span class="skill-item">8086 Assembly</span>
         </div>
       </div>
 
       <div class="skill-group rv">
-        <h3>Backend &amp; frameworks</h3>
-        <p>Server-side work: routing, validation, persistence and background logic.</p>
-        <div class="tags">
-          <span class="tag">Laravel</span><span class="tag">PHP</span><span class="tag">Blade</span>
-          <span class="tag">FastAPI</span><span class="tag">REST APIs</span><span class="tag">Sanctum</span>
-          <span class="tag">Express</span>
+        <h3 class="skill-group__label">Backend &amp; frameworks</h3>
+        <p class="skill-group__note">Server-side work: routing, validation, persistence and background logic.</p>
+        <div class="skill-group__items">
+          <span class="skill-item">Laravel</span>
+          <span class="skill-item">PHP</span>
+          <span class="skill-item">Blade</span>
+          <span class="skill-item">FastAPI</span>
+          <span class="skill-item">REST APIs</span>
+          <span class="skill-item">Sanctum</span>
+          <span class="skill-item">Express</span>
         </div>
       </div>
 
       <div class="skill-group rv">
-        <h3>Frontend</h3>
-        <p>Interfaces that stay usable on a phone and degrade gracefully.</p>
-        <div class="tags">
-          <span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">JavaScript (ES6+)</span>
-          <span class="tag">React</span><span class="tag">Tailwind CSS</span><span class="tag">Chart.js</span>
-          <span class="tag">Responsive design</span><span class="tag">Accessibility</span>
+        <h3 class="skill-group__label">Frontend</h3>
+        <p class="skill-group__note">Interfaces that stay usable on a phone and degrade gracefully.</p>
+        <div class="skill-group__items">
+          <span class="skill-item">HTML5</span>
+          <span class="skill-item">CSS3</span>
+          <span class="skill-item">JavaScript (ES6+)</span>
+          <span class="skill-item">React</span>
+          <span class="skill-item">Tailwind CSS</span>
+          <span class="skill-item">Chart.js</span>
+          <span class="skill-item">Responsive design</span>
+          <span class="skill-item">Accessibility</span>
         </div>
       </div>
 
       <div class="skill-group rv">
-        <h3>Databases</h3>
-        <p>Schema design, normalisation and query-level performance.</p>
-        <div class="tags">
-          <span class="tag">PostgreSQL</span><span class="tag">MySQL</span><span class="tag">SQLite</span>
-          <span class="tag">ER modelling</span><span class="tag">Schema normalisation</span>
+        <h3 class="skill-group__label">Databases</h3>
+        <p class="skill-group__note">Schema design, normalisation and query-level performance.</p>
+        <div class="skill-group__items">
+          <span class="skill-item">PostgreSQL</span>
+          <span class="skill-item">MySQL</span>
+          <span class="skill-item">SQLite</span>
+          <span class="skill-item">ER modelling</span>
+          <span class="skill-item">Schema normalisation</span>
         </div>
       </div>
 
       <div class="skill-group rv">
-        <h3>AI &amp; machine learning</h3>
-        <p>Model design, training and — importantly — explainability.</p>
-        <div class="tags">
-          <span class="tag">TensorFlow / Keras</span><span class="tag">PyTorch</span><span class="tag">EfficientNet</span>
-          <span class="tag">LSTM / GRU</span><span class="tag">Self-Attention</span><span class="tag">Transfer learning</span>
-          <span class="tag">Grad-CAM</span><span class="tag">scikit-learn</span><span class="tag">Pandas</span>
-          <span class="tag">Jupyter</span>
+        <h3 class="skill-group__label">AI &amp; machine learning</h3>
+        <p class="skill-group__note">Model design, training and — importantly — explainability.</p>
+        <div class="skill-group__items">
+          <span class="skill-item">TensorFlow / Keras</span>
+          <span class="skill-item">PyTorch</span>
+          <span class="skill-item">EfficientNet</span>
+          <span class="skill-item">LSTM / GRU</span>
+          <span class="skill-item">Self-Attention</span>
+          <span class="skill-item">Transfer learning</span>
+          <span class="skill-item">Grad-CAM</span>
+          <span class="skill-item">scikit-learn</span>
+          <span class="skill-item">Pandas</span>
+          <span class="skill-item">Jupyter</span>
         </div>
       </div>
 
       <div class="skill-group rv">
-        <h3>Embedded &amp; hardware</h3>
-        <p>Sensing, actuation and firmware that survives contact with reality.</p>
-        <div class="tags">
-          <span class="tag">Arduino / C++</span><span class="tag">ESP32</span><span class="tag">HC-SR04</span>
-          <span class="tag">IR sensing</span><span class="tag">Servo control</span><span class="tag">I²C LCD</span>
-          <span class="tag">Microprocessors</span>
+        <h3 class="skill-group__label">Embedded &amp; hardware</h3>
+        <p class="skill-group__note">Sensing, actuation and firmware that survives contact with reality.</p>
+        <div class="skill-group__items">
+          <span class="skill-item">Arduino / C++</span>
+          <span class="skill-item">ESP32</span>
+          <span class="skill-item">HC-SR04</span>
+          <span class="skill-item">IR sensing</span>
+          <span class="skill-item">Servo control</span>
+          <span class="skill-item">I²C LCD</span>
+          <span class="skill-item">Microprocessors</span>
         </div>
       </div>
 
       <div class="skill-group rv">
-        <h3>Engineering practice</h3>
-        <p>The habits that decide whether a project survives past week one.</p>
-        <div class="tags">
-          <span class="tag">Git &amp; GitHub</span><span class="tag">REST API design</span>
-          <span class="tag">Unit &amp; integration testing</span><span class="tag">pytest</span>
-          <span class="tag">Docker</span><span class="tag">CI-ready structure</span>
-          <span class="tag">Technical documentation</span><span class="tag">System analysis &amp; design</span>
+        <h3 class="skill-group__label">Engineering practice</h3>
+        <p class="skill-group__note">The habits that decide whether a project survives past week one.</p>
+        <div class="skill-group__items">
+          <span class="skill-item">Git &amp; GitHub</span>
+          <span class="skill-item">REST API design</span>
+          <span class="skill-item">Unit &amp; integration testing</span>
+          <span class="skill-item">pytest</span>
+          <span class="skill-item">Docker</span>
+          <span class="skill-item">CI-ready structure</span>
+          <span class="skill-item">Technical documentation</span>
+          <span class="skill-item">System analysis &amp; design</span>
         </div>
       </div>
 
       <div class="skill-group rv">
-        <h3>CS fundamentals</h3>
-        <p>Coursework foundations underpinning the applied work above.</p>
-        <div class="tags">
-          <span class="tag">Data structures &amp; algorithms</span><span class="tag">Operating systems</span>
-          <span class="tag">Computer networks</span><span class="tag">Compiler design</span>
-          <span class="tag">Database systems</span><span class="tag">Digital logic design</span>
-          <span class="tag">Computer architecture</span><span class="tag">Computer graphics</span>
-          <span class="tag">Linear algebra</span><span class="tag">Discrete mathematics</span>
-          <span class="tag">Statistics &amp; probability</span><span class="tag">Numerical methods</span>
-          <span class="tag">Software engineering</span>
+        <h3 class="skill-group__label">CS fundamentals</h3>
+        <p class="skill-group__note">Coursework foundations underpinning the applied work above.</p>
+        <div class="skill-group__items">
+          <span class="skill-item">Data structures &amp; algorithms</span>
+          <span class="skill-item">Operating systems</span>
+          <span class="skill-item">Computer networks</span>
+          <span class="skill-item">Compiler design</span>
+          <span class="skill-item">Database systems</span>
+          <span class="skill-item">Digital logic design</span>
+          <span class="skill-item">Computer architecture</span>
+          <span class="skill-item">Computer graphics</span>
+          <span class="skill-item">Linear algebra</span>
+          <span class="skill-item">Discrete mathematics</span>
+          <span class="skill-item">Statistics &amp; probability</span>
+          <span class="skill-item">Numerical methods</span>
+          <span class="skill-item">Software engineering</span>
         </div>
       </div>
     </div>
@@ -1082,8 +1306,10 @@
 <section class="section section--alt" id="education">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow eyebrow--accent">06 — Education</span>
-      <h2>Academic background</h2>
+      <div>
+        <span class="eyebrow eyebrow--accent">06 — Education</span>
+        <h2 class="section-head__title">Academic background</h2>
+      </div>
     </div>
 
     <div class="timeline">
@@ -1127,8 +1353,10 @@
 <section class="section" id="certificates">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow eyebrow--accent">07 — Certificates</span>
-      <h2>Continuous learning</h2>
+      <div>
+        <span class="eyebrow eyebrow--accent">07 — Certificates</span>
+        <h2 class="section-head__title">Continuous learning</h2>
+      </div>
     </div>
 
     <a class="cert-row rv" href="https://hrithik220.github.io/certificates/" target="_blank" rel="noopener" aria-label="Open Certificate Corner">
@@ -1146,15 +1374,34 @@
 <section class="section section--alt" id="contact">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow eyebrow--accent">08 — Contact</span>
-      <h2>Get in touch</h2>
-      <p class="lead">
+      <div>
+        <span class="eyebrow eyebrow--accent">08 — Contact</span>
+        <h2 class="section-head__title">Get in touch</h2>
+      </div>
+      <p class="section-head__note">
         Open to internships, graduate roles, research collaborations or a conversation about
         building something properly. I usually reply within 24 hours.
       </p>
     </div>
 
-    <div class="contact-grid">
+    <div class="contact__panel rv">
+      <div>
+        <p class="contact__title">Let's build something that keeps running.</p>
+        <p class="contact__lede">
+          Whether it is a production platform, a research model or firmware that has to
+          survive a real environment — I am interested in the parts that are hard.
+        </p>
+        <div class="contact__actions">
+          <a class="btn btn--primary btn--lg" href="mailto:hrithiksilawat@gmail.com">
+            <svg><use href="#i-mail"/></svg> hrithiksilawat@gmail.com
+          </a>
+          <a class="btn btn--ghost btn--lg" href="Hrithik-Dev-CV.pdf" download="Hrithik-Dev-CV.pdf" target="_blank" rel="noopener">
+            <svg><use href="#i-download"/></svg> Résumé
+          </a>
+        </div>
+      </div>
+
+      <div class="contact-grid__inner">
       <div>
         <div class="contact-list">
           <a href="mailto:hrithiksilawat@gmail.com">
@@ -1235,6 +1482,7 @@
         </div>
         <p class="form__msg" id="formMsg" role="status" aria-live="polite"></p>
       </form>
+    </div>
     </div>
   </div>
 </section>
