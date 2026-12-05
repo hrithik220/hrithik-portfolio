@@ -127,6 +127,16 @@ h1 span{display:block;background:linear-gradient(90deg,var(--ac),#c4b5fd);-webki
 .card:hover .go,.go:hover,.cert:hover .go{background:#fff;box-shadow:0 12px 28px -10px var(--ac)}
 .card:hover .go svg,.cert:hover .go svg{transform:translate(3px,-3px)}
 
+/* featured full-stack project */
+.lblrow{font-size:.8rem;color:var(--ac);font-weight:600;margin:0 0 .9rem}
+.feat{display:grid;grid-template-columns:1.5fr 1fr;gap:2rem;align-items:center;padding:2rem;margin-bottom:2.2rem;border:1px solid rgba(124,156,255,.4);border-radius:22px;background:linear-gradient(160deg,var(--s2),var(--s1));box-shadow:0 30px 60px -30px rgba(80,110,255,.45)}
+.feat h3{font:800 1.6rem var(--d);margin:.2rem 0 .6rem}
+.feat p{color:var(--dim);font-size:.92rem;margin-bottom:1.1rem;max-width:560px}
+.feat .tags span{font-size:.72rem;padding:.3rem .7rem;border-radius:99px}
+.feat-r{display:flex;flex-direction:column;gap:1rem;align-items:flex-start}
+.host-note{font-size:.8rem;color:var(--am);border:1px solid rgba(255,182,72,.4);background:rgba(255,182,72,.08);border-radius:12px;padding:.8rem 1rem;margin:0;max-width:none}
+@media(max-width:860px){.feat{grid-template-columns:1fr;padding:1.5rem}}
+
 /* certificate corner */
 .cert{display:grid;grid-template-columns:auto 1fr auto;gap:1.6rem;align-items:center;padding:2rem;border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,var(--s2),var(--s1));transition:border-color .3s,transform .3s var(--e)}
 .cert:hover{border-color:rgba(124,156,255,.5);transform:translateY(-3px)}
@@ -270,14 +280,16 @@ footer{border-top:1px solid var(--line);text-align:center;padding:2rem;font-size
 
 </div></div>
 
-<section class="wrap" id="projects"><h2>Projects</h2><p class="sub">Selected work, from production platforms to small tools used by students. Click any card to open the live project.</p>
+<section class="wrap" id="projects"><h2>Projects</h2><p class="sub">Selected work, from full-stack platforms to small tools used by students. Click any card to open the live project.</p>
+<div class="lblrow">FULL STACK PROJECT</div>
+<div class="feat rv"><div><span class="badge">Full Stack Laravel Project</span><h3>Blood Lagbe</h3><p>Full-stack blood donation platform for Bangladesh, built with PHP and Laravel. Connects donors and people in urgent need, with a PostgreSQL backend and a responsive Tailwind UI.</p><div class="tags"><span>PHP</span><span>Laravel</span><span>Blade</span><span>Tailwind CSS</span><span>PostgreSQL</span></div></div>
+<div class="feat-r"><p class="host-note">Hosted on Render's free tier, so it can take 30–50 seconds to wake up on the first visit. Please wait a moment after clicking.</p><a class="go" href="https://blood-lagbe-7twz.onrender.com/" target="_blank" rel="noopener noreferrer">Visit Platform<svg><use href="#ic-arrow"/></svg></a></div></div>
+<div class="lblrow">OTHER PROJECTS</div>
 <div class="grid">
 <div class="card rv"><span class="badge ind">Industry Level</span><h3>Ominelle</h3><p>Production-grade e-commerce platform actively used by real users and adopted by a company. Built for reliability and real-world scale.</p><a class="go" href="https://ominelle.vercel.app/" target="_blank" rel="noopener noreferrer">Visit Live Platform<svg><use href="#ic-arrow"/></svg></a></div>
 <div class="card rv"><span class="badge">Most Popular</span><h3>Text to Handwritten</h3><p>Convert typed text into handwritten-style notes instantly. A unique tool used by students and creators worldwide.</p><a class="go" href="https://text-to-handwritten-hrithik.vercel.app/" target="_blank" rel="noopener noreferrer">Open Live Project<svg><use href="#ic-arrow"/></svg></a></div>
 <div class="card rv"><span class="badge">Live</span><h3>StudyMate+</h3><p>Smart study companion with an AI-powered flashcard generator, interactive quiz maker, and focus timer.</p><a class="go" href="https://hrithik220.github.io/studymate/" target="_blank" rel="noopener noreferrer">Open Live Project<svg><use href="#ic-arrow"/></svg></a></div>
-<div class="card rv"><span class="badge">Live</span><h3>Skincare Bot</h3><p>Interactive skincare recommendation assistant that helps users find the right routine through guided questions.</p><a class="go" href="https://hrithik220.github.io/-hrithik-skincare-bot/" target="_blank" rel="noopener noreferrer">Open Live Project<svg><use href="#ic-arrow"/></svg></a></div>
 <div class="card rv"><span class="badge">Live</span><h3>Avengers Health Monitor</h3><p>Superhero-themed health monitoring application with interactive tracking and real-time UI updates.</p><a class="go" href="https://hrithik220.github.io/avengers-health-monitor" target="_blank" rel="noopener noreferrer">Open Live Project<svg><use href="#ic-arrow"/></svg></a></div>
-<div class="card rv"><span class="badge">Live</span><h3>Doraemon Tic Tac Toe</h3><p>Polished Doraemon-themed game with smooth animations and a player-vs-player mode.</p><a class="go" href="https://hrithik220.github.io/my-doraemon-game/" target="_blank" rel="noopener noreferrer">Open Live Project<svg><use href="#ic-arrow"/></svg></a></div>
 </div></section>
 
 <section class="wrap" id="certificates"><h2>Certificate Corner</h2><p class="sub">Proof of continuous, hands-on learning.</p>
