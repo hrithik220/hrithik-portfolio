@@ -41,19 +41,28 @@ async function measureViewport(browser, width, height, label) {
     }).observe({ type: 'layout-shift', buffered: true });
 
     window.__lcp = 0;
+
+    // Sample every LCP entry Chrome has published and keep the largest
+    // real timestamp. Chrome can deliver a final entry with a zero
+    // startTime, which would otherwise wipe out a good measurement.
+    window.__sampleLcp = () => {
+      const entries = performance.getEntriesByType('largest-contentful-paint');
+      for (const e of entries) {
+        const t = e.renderTime || e.loadTime || e.startTime || 0;
+        if (t > window.__lcp) window.__lcp = t;
+      }
+    };
+
     new PerformanceObserver(list => {
-      const entries = list.getEntries();
-      window.__lcp = entries[entries.length - 1].startTime;
+      for (const entry of list.getEntries()) {
+        const t = entry.renderTime || entry.loadTime || entry.startTime || 0;
+        if (t > window.__lcp) window.__lcp = t;
+      }
     }).observe({ type: 'largest-contentful-paint', buffered: true });
 
-    // Fallback reader: pulls the buffered LCP entries straight off the
-    // timeline. The observer callback above can miss the final entry
-    // because Chrome delivers LCP in a separate task.
     window.__readLcp = () => {
-      const entries = performance.getEntriesByType('largest-contentful-paint');
-      if (!entries.length) return window.__lcp || 0;
-      const last = entries[entries.length - 1];
-      return last.renderTime || last.loadTime || last.startTime || window.__lcp || 0;
+      window.__sampleLcp();
+      return window.__lcp || 0;
     };
 
     window.__fcp = 0;
@@ -73,6 +82,12 @@ async function measureViewport(browser, width, height, label) {
   await page.goto(BASE, { waitUntil: 'load' });
   const loadMs = Date.now() - t0;
 
+  // LCP is the largest contentful paint before the first user interaction.
+  // Scrolling is an interaction, so the LCP reading is taken before the
+  // scroll-through, and again afterwards as a fallback.
+  await new Promise(r => setTimeout(r, 1200));
+  const lcpBeforeScroll = await page.evaluate(() => window.__readLcp());
+
   // Scroll the page the way a reader does, then settle.
   await page.evaluate(async () => {
     const step = window.innerHeight * 0.8;
@@ -83,10 +98,10 @@ async function measureViewport(browser, width, height, label) {
   });
   await new Promise(r => setTimeout(r, 2000));
 
-  const vitals = await page.evaluate(() => ({
+  const vitals = await page.evaluate((pre) => ({
     cls: window.__cls,
     shifts: window.__shifts,
-    lcp: Math.round(window.__readLcp()),
+    lcp: Math.round(Math.max(window.__readLcp(), pre || 0)),
     fcp: Math.round(window.__fcp),
     longTasks: window.__longTasks,
     domContentLoaded: Math.round(performance.timing.domContentLoadedEventEnd - performance.timing.navigationStart),
@@ -95,7 +110,7 @@ async function measureViewport(browser, width, height, label) {
     resourceCount: performance.getEntriesByType('resource').length,
     resourceBytes: Math.round(performance.getEntriesByType('resource')
       .reduce((s, r) => s + (r.transferSize || 0), 0))
-  }));
+  }), lcpBeforeScroll);
 
   // Measure scroll frame rate over a scripted scroll.
   const fps = await page.evaluate(async () => {
@@ -142,6 +157,10 @@ async function measureViewport(browser, width, height, label) {
   const mobile = await measureViewport(browser, 390, 844, 'Mobile');
 
   console.log('\n=== Target assessment ===');
+  // A zero reading means no LCP entry was captured at all, which is a
+  // failed measurement rather than a fast page. Fail it loudly.
+  check('Desktop LCP measured', desktop.vitals.lcp > 0, desktop.vitals.lcp + ' ms');
+  check('Mobile LCP measured', mobile.vitals.lcp > 0, mobile.vitals.lcp + ' ms');
   check('Desktop LCP <= 2500 ms', desktop.vitals.lcp <= 2500, desktop.vitals.lcp + ' ms');
   check('Mobile LCP <= 2500 ms', mobile.vitals.lcp <= 2500, mobile.vitals.lcp + ' ms');
   check('Desktop CLS <= 0.1', desktop.vitals.cls <= 0.1, desktop.vitals.cls.toFixed(4));
