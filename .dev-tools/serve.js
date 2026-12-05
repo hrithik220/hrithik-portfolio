@@ -1,14 +1,14 @@
 /* Minimal static file server for local verification of the portfolio.
  * Not part of the deployed site — a dev utility only.
  *
- * Usage: node serve.js [port]
+ * Usage: node serve.js [port] [rootDir]
  */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = __dirname;
 const PORT = Number(process.argv[2]) || 8899;
+const ROOT = path.resolve(process.argv[3] || __dirname);
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
