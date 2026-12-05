@@ -458,8 +458,11 @@ body[data-drawer-open='true'] { overflow: hidden; }
 
 @media (max-width: 900px) {
   .hero__grid { grid-template-columns: 1fr; }
-  .hero__portrait { order: -1; }
-  .portrait { max-width: 260px; margin-left: 0; }
+  /* On a phone the headline is the hook, so the copy comes first and the
+     portrait follows it. The portrait stays centred and fully sized. */
+  .hero__copy { order: 1; }
+  .hero__portrait { order: 2; }
+  .portrait { max-width: 260px; margin-inline: auto; }
   .hero__meta { grid-template-columns: repeat(3, 1fr); }
   .hero__meta div { padding-right: 1rem; }
   .hero__meta div + div { padding-left: 1rem; }

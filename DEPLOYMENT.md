@@ -1,13 +1,15 @@
-# Deploying the redesign
+# Deploying the portfolio
 
-The redesign is complete and committed on the `feature/redesign-portfolio` branch.
+The work is committed on the `feature/premium-upgrade` branch (based on `feature/redesign-portfolio`).
 **Your production site has not been touched** — `hrithiksilawat.vercel.app` is still
 serving the original build.
 
 A Vercel **preview deployment** could not be generated from this machine because no
 Vercel credentials are available here (no token in the environment, no `vercel login`
-session, and Vercel now requires login even for `--temporary` deployments). Everything
-needed to produce one is committed and ready — the steps below take about a minute.
+session, and Vercel requires login even for `--temporary` deployments). The repository
+also has no git remote configured, so the branch could not be pushed from here either.
+Everything needed to produce a preview is committed and ready — the steps below take
+about a minute.
 
 ---
 
@@ -16,11 +18,11 @@ needed to produce one is committed and ready — the steps below take about a mi
 1. Push this branch to GitHub:
    ```bash
    git remote add origin https://github.com/hrithik220/hrithik-portfolio.git
-   git push -u origin feature/redesign-portfolio
+   git push -u origin feature/premium-upgrade
    ```
 2. In the Vercel dashboard, open your existing project → **Settings → Git** →
    confirm the repository is connected, and make sure the branch
-   `feature/redesign-portfolio` is included in the deployment trigger rules
+   `feature/premium-upgrade` is included in the deployment trigger rules
    (Production Branch stays on `main`).
 3. Push the branch, or press **Redeploy**. Vercel automatically creates a
    **Preview Deployment** for any non-production branch.
@@ -65,7 +67,7 @@ To merge the work into `main` instead:
 
 ```bash
 git checkout main
-git merge feature/redesign-portfolio
+git merge feature/premium-upgrade
 git push origin main
 ```
 
@@ -76,8 +78,8 @@ git push origin main
 | Path | Purpose |
 |---|---|
 | `index.html` | All markup — every section |
-| `assets/css/styles.css` | Design system: tokens, layout, components, responsive rules |
-| `assets/js/main.js` | Theme, navigation, scrollspy, reveal, contact form |
+| `assets/css/styles.css` | Design system: tokens, layout, components, motion, responsive rules |
+| `assets/js/main.js` | Theme, navigation, scrollspy, motion engine, contact form |
 | `assets/js/config.js` | Runtime config — the Web3Forms relay key |
 | `assets/images/` | Optimised project, lab and profile imagery |
 | `Hrithik-Dev-CV.pdf` | Résumé |
@@ -110,11 +112,20 @@ npm install
 npm run dev          # http://127.0.0.1:8899
 
 # in another terminal, against the deployed URL
-node .dev-tools/verify-responsive.js https://<your-deployment-url>/
-node .dev-tools/verify-behaviour.js  https://<your-deployment-url>/
+node .dev-tools/verify-responsive.js  https://<your-deployment-url>/
+node .dev-tools/verify-behaviour.js   https://<your-deployment-url>/
+node .dev-tools/verify-content.js     https://<your-deployment-url>/
+node .dev-tools/verify-html.js        https://<your-deployment-url>/
+node .dev-tools/verify-performance.js https://<your-deployment-url>/
 ```
+
+Or, against the local server, `npm run verify` runs all five suites in sequence.
 
 The responsive suite checks all eight target widths (1920 → 360) for horizontal
 overflow, broken images, overlapping text and undersized tap targets. The behaviour
-suite covers the theme toggle, mobile drawer, scrollspy, contact-form submission path,
-accessibility basics and reduced-motion handling.
+suite covers the theme toggle, mobile drawer, scrollspy, motion engine, contact-form
+submission path, accessibility basics and reduced-motion handling. The content suite
+confirms every project and asset is present and that no console or network errors
+occur. The HTML suite checks document structure, metadata, heading order, landmark
+and label coverage. The performance suite measures LCP, CLS, scroll frame rate and
+total page weight against the Core Web Vitals targets.
