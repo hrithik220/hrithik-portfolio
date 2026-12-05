@@ -156,25 +156,37 @@ const HEIGHTS = { 1920: 1080, 1440: 900, 1366: 768, 1024: 768, 768: 1024, 430: 9
         navVisible: !!document.querySelector('.nav__links') && getComputedStyle(document.querySelector('.nav__links')).display !== 'none',
         drawerToggleVisible: !!document.querySelector('.nav__toggle') && getComputedStyle(document.querySelector('.nav__toggle')).display !== 'none',
         heroCols: getComputedStyle(document.querySelector('.hero__grid')).gridTemplateColumns,
+        heroColCount: getComputedStyle(document.querySelector('.hero__grid')).gridTemplateColumns.split(' ').filter(Boolean).length,
+        heroCopyWidth: Math.round(document.querySelector('.hero__copy').getBoundingClientRect().width),
         theme: document.documentElement.getAttribute('data-theme'),
         h1Size: getComputedStyle(document.querySelector('.hero__title')).fontSize,
         bodyScrollH: document.body.scrollHeight
       };
     });
 
+    /* The hero collapses to one column below the tablet breakpoint. A later
+       stylesheet redefining .hero__grid can silently beat a media query in
+       an earlier one, which is how the phone layout ended up as two narrow
+       columns with the headline squeezed and clipped. The column count is
+       asserted directly so that regression cannot come back unnoticed. */
+    const heroColsExpected = width <= 900 ? 1 : 2;
+    const heroColsWrong = report.heroColCount !== heroColsExpected;
+
     const problems =
       (report.horizontalOverflow > 1 ? 1 : 0) +
       report.overflowing.length + report.brokenImages.length +
-      report.smallTargets.length + report.overlaps.length + consoleErrors.length;
+      report.smallTargets.length + report.overlaps.length + consoleErrors.length +
+      (heroColsWrong ? 1 : 0);
 
     totalProblems += problems;
 
     console.log('\n=== ' + width + 'x' + HEIGHTS[width] + ' ===');
     console.log('  scrollW-docW overflow : ' + report.horizontalOverflow + 'px ' + (report.horizontalOverflow > 1 ? '<<< FAIL' : 'OK'));
     console.log('  desktop nav visible   : ' + report.navVisible + ' | drawer toggle: ' + report.drawerToggleVisible);
-    console.log('  hero grid columns     : ' + report.heroCols);
+    console.log('  hero grid columns     : ' + report.heroCols + ' (' + report.heroColCount + ' col, expected ' + heroColsExpected + ')');
     console.log('  h1 font-size          : ' + report.h1Size + ' | theme: ' + report.theme);
     console.log('  page height           : ' + report.bodyScrollH + 'px');
+    if (heroColsWrong) console.log('  HERO COLUMNS WRONG     : expected ' + heroColsExpected + ', got ' + report.heroColCount);
     if (report.overflowing.length) console.log('  OVERFLOWING: ' + JSON.stringify(report.overflowing));
     if (report.brokenImages.length) console.log('  BROKEN IMAGES: ' + JSON.stringify(report.brokenImages));
     if (report.smallTargets.length) console.log('  SMALL TARGETS: ' + JSON.stringify(report.smallTargets));

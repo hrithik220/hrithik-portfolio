@@ -20,6 +20,20 @@
   gap: clamp(2.5rem, 1rem + 5vw, 5.5rem); align-items: center;
 }
 
+/* Below the tablet breakpoint the hero is a single column.
+   This rule has to live in this file, not in styles.css: editorial.css
+   loads later, so its unconditional two-column template above would
+   otherwise beat the media query in styles.css on source order and leave
+   the phone layout as two narrow columns — the headline squeezed into
+   roughly half the screen width. */
+@media (max-width: 900px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 1rem + 4vw, 3.5rem);
+    align-items: start;
+  }
+}
+
 .hero__title {
   font-size: clamp(2.6rem, 1.3rem + 6.4vw, 6.4rem);
   line-height: .97;
