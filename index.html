@@ -44,6 +44,7 @@
 <link rel="stylesheet" href="assets/css/styles.css">
 <link rel="stylesheet" href="assets/css/showcase.css">
 <link rel="stylesheet" href="assets/css/editorial.css">
+<link rel="stylesheet" href="assets/css/background.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314161a'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' fill='%23fff' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
 
 <script>
@@ -61,6 +62,17 @@
 
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ============ Ambient brand field ============
+     A fixed, purely decorative layer behind all content. It carries the
+     green / yellow / orange palette as slow drifting light, and is
+     pointer-events: none so it can never intercept or overlap content.
+     Reduced-motion and coarse-pointer rules live in background.css. -->
+<div class="brand-field" aria-hidden="true">
+  <div class="brand-field__form brand-field__form--green"></div>
+  <div class="brand-field__form brand-field__form--sun"></div>
+  <div class="brand-field__form brand-field__form--ember"></div>
+</div>
 
 <!-- ============ Icon sprite ============ -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1125,40 +1137,6 @@
         </div>
       </article>
 
-      <!-- Lab work -->
-      <article class="hw rv">
-        <div class="hw__body hw__body--nolead">
-          <p class="hw__course">CSE260 &amp; CSE350 — Electronics laboratory</p>
-          <h3 class="hw__title">Circuit design &amp; bench work</h3>
-          <p class="hw__desc">
-            Laboratory coursework in analog and digital circuit design — building and
-            debugging real circuits on solderless breadboards, then characterising their
-            behaviour with an oscilloscope and function generator.
-          </p>
-          <p class="hw__desc">
-            These are the practical foundations behind the embedded work above: reading a
-            waveform properly, tracking down a wiring fault, and knowing what the
-            measurement should look like before you trust it.
-          </p>
-
-          <div class="hw__stats" data-reveal>
-            <div><b class="count" data-count="2">2</b><small>Laboratory courses</small></div>
-            <div><b>Bench</b><small>Oscilloscope + generator</small></div>
-          </div>
-
-          <div class="hw__lists">
-            <div>
-              <h4>Practical grounding</h4>
-              <ul>
-                <li>Solderless breadboard prototyping and jumper routing</li>
-                <li>Reading and interpreting oscilloscope waveforms</li>
-                <li>Signal generation, measurement and fault-finding</li>
-                <li>Verifying a circuit's behaviour against theory, not assumption</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </article>
     </div>
   </div>
 </section>

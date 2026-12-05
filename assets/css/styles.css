@@ -594,6 +594,22 @@ body[data-drawer-open='true'] { overflow: hidden; }
 .chip-link--primary { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
 .chip-link--primary:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
+/* ---------- Touch target sizing ----------
+   A chip is 33px tall, which is comfortable for a mouse but under the
+   44px minimum for a finger. On touch devices the chip grows to meet the
+   guideline. The change is scoped to coarse pointers, so the pointer-driven
+   desktop layout keeps its current proportions. */
+@media (pointer: coarse) {
+  .chip-link {
+    min-height: 44px;
+    padding: .55rem .85rem;
+  }
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 .badge {
   display: inline-flex; align-items: center; gap: .35rem;
   font-size: .68rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
@@ -613,7 +629,12 @@ body[data-drawer-open='true'] { overflow: hidden; }
    The plate is pinned to the cropped diagram's own 988x955 ratio so the
    browser reserves the exact box up front — no reflow, no empty gutters.
    The source screenshot carried black side pillars, so the diagram was
-   cropped to its content bounds before it was committed. */
+   cropped to its content bounds before it was committed.
+
+   On desktop and laptop the diagram is capped well below the full column
+   width and centred, so it reads as a figure inside a research showcase
+   rather than filling the panel. The cap only engages above the tablet
+   breakpoint, which leaves the existing mobile presentation untouched. */
 .case__figure {
   background: #ffffff; border-bottom: 1px solid var(--rule);
   padding: clamp(1rem, .6rem + 1.4vw, 1.8rem);
@@ -622,6 +643,16 @@ body[data-drawer-open='true'] { overflow: hidden; }
   width: 100%; height: auto; display: block;
   aspect-ratio: 988 / 955; object-fit: contain;
   margin-inline: auto;
+}
+@media (min-width: 900px) {
+  .case__figure img {
+    max-width: 640px;
+  }
+}
+@media (min-width: 1280px) {
+  .case__figure img {
+    max-width: 720px;
+  }
 }
 .case__body { padding: clamp(1.4rem, 1rem + 1.6vw, 2.4rem); display: grid; gap: var(--s-6); }
 .case__title { font-family: var(--display); font-weight: 500; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.95rem); letter-spacing: -.028em; line-height: 1.16; margin: var(--s-3) 0 var(--s-4); }

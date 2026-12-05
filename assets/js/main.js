@@ -228,6 +228,18 @@
   if (!('IntersectionObserver' in window) || reduceMotion) {
     revealTargets.forEach(revealNow);
   } else {
+    /* The observer drives the entrance animation. The threshold is a fraction
+       of the TARGET's own area, so a card taller than the viewport can never
+       satisfy a large threshold — the observer would wait for a ratio the
+       layout makes unreachable and the element would stay at opacity 0 for
+       good. A small threshold keeps the reveal tied to the element entering
+       the viewport.
+
+       The observer alone is not sufficient, though: a fast scroll, an
+       anchor jump or a restored scroll position can move past a target
+       before its callback is delivered, leaving it permanently invisible.
+       `revealPassed` below is the guarantee — anything already scrolled
+       past is revealed regardless of what the observer reported. */
     var reveal = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
@@ -235,8 +247,47 @@
           reveal.unobserve(entry.target);
         }
       });
-    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
+
+    /* Reveal every target that is already above the fold or in view.
+       The test is made against the document scroll offset rather than the
+       live viewport rectangle: a fast scroll can move past a target before
+       its scroll event is delivered, and at that moment the element is
+       neither in view nor below the fold — it is simply gone. Comparing
+       against the scroll offset still catches it, because "its top is above
+       where we are now" is exactly what "we scrolled past it" means.
+       Called on every scroll and on load, so nothing can be stranded. */
+    function revealPassed() {
+      var scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var limit = scrollTop + window.innerHeight;
+      for (var i = 0; i < revealTargets.length; i++) {
+        var el = revealTargets[i];
+        if (el.classList.contains('is-in')) continue;
+        var rect = el.getBoundingClientRect();
+        var top = rect.top + scrollTop;
+        if (top <= limit) {
+          revealNow(el);
+          reveal.unobserve(el);
+        }
+      }
+    }
+
     revealTargets.forEach(function (el) { reveal.observe(el); });
+
+    /* One passive scroll listener that only reads geometry, plus a load
+       pass. rAF-throttled so it cannot compete with scrolling. */
+    var revealTick = false;
+    function onScroll() {
+      if (revealTick) return;
+      revealTick = true;
+      requestAnimationFrame(function () {
+        revealTick = false;
+        revealPassed();
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('load', revealPassed);
+    revealPassed();
   }
 
   /* ======================================================================
@@ -437,5 +488,25 @@
       });
     }, { rootMargin: '-40% 0px -50% 0px' });
     spyTargets.forEach(function (t) { spyObs.observe(t); });
+  }
+
+  /* ======================================================================
+     Ambient brand field — pause while the tab is hidden.
+
+     The drifting colour forms are pure CSS, so they keep animating in a
+     background tab for no benefit. Toggling `animation-play-state` through
+     a class pauses them without restarting the keyframes, so the layer
+     resumes exactly where it left off.
+
+     This is the only JavaScript the brand field needs — there is no scroll
+     listener, no per-frame measurement and no second animation loop.
+     ====================================================================== */
+  var brandField = $('.brand-field');
+  if (brandField) {
+    var pauseField = function () {
+      brandField.classList.toggle('brand-field--paused', document.hidden);
+    };
+    document.addEventListener('visibilitychange', pauseField);
+    pauseField();
   }
 })();

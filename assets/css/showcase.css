@@ -164,7 +164,13 @@
    The main frame is narrowed and anchored left, and the second screen
    is wider than the gutter so a clear band of it stays visible —
    the layered effect reads as two screens, and neither reaches into
-   the copy column. */
+   the copy column.
+
+   The back frame is capped to a share of the composition's own height and
+   its image is cropped with `object-fit: cover`. Without that cap a tall
+   portrait capture (a 720x1558 phone shot) takes its full natural height
+   and overflows the composition downwards, landing on top of the caption
+   below. */
 .compose--behind-right { position: relative; padding-right: 16%; }
 .compose--behind-right .compose__main {
   width: 100%;
@@ -174,8 +180,14 @@
   top: 16%;
   right: 0;
   width: 72%;
+  /* Never taller than the composition it sits in. */
+  max-height: 84%;
+  aspect-ratio: 1600 / 1000;
   transform: scale(.96); transform-origin: top right;
   z-index: 1;
+}
+.compose--behind-right .compose__back img {
+  width: 100%; height: 100%; object-fit: cover; object-position: top left;
 }
 
 /* --- Device mockups ------------------------------------------------------ */
@@ -345,6 +357,12 @@
   .compose--behind-right .compose__back {
     position: static; width: auto; transform: none;
     margin-top: var(--s-3); opacity: 1;
+    /* Stacked, the frame takes its natural height again: the desktop crop
+       would otherwise spill past the frame and onto the caption below. */
+    max-height: none; aspect-ratio: auto;
+  }
+  .compose--behind-right .compose__back img {
+    width: 100%; height: auto; object-fit: initial; object-position: initial;
   }
 }
 
