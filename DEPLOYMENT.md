@@ -86,10 +86,10 @@ git push origin main
 | `assets/css/background.css` | The ambience layer: a faint monochrome dot grid and a single-hue vignette |
 | `assets/css/space.css` | The cinematic space layer: the starfield canvas, the halo wash, the glass surfaces |
 | `assets/css/space-components.css` | Space-layer components: the proof band, the phase markers, the floating chips |
-| `assets/css/carousel.css` | The project carousel: the card frame, the accent gradients, the browser chrome |
+| `assets/css/carousel.css` | The project carousel: the card frame, the accent gradients, the depth fade |
 | `assets/css/all.css` | The generated bundle the page loads — rebuilt with `npm run build:css` |
 | `assets/js/main.js` | Theme, navigation, scrollspy, motion engine, contact form |
-| `assets/js/space.js` | The starfield and halo renderer: one requestAnimationFrame loop, transform and opacity only |
+| `assets/js/space.js` | The carousel controller: the depth fade, the card surfaces, and the scroll-snap fallback |
 | `assets/js/config.js` | Runtime config — the Web3Forms relay key |
 | `assets/fonts/` | The four self-hosted WOFF2 files — Inter, JetBrains Mono, Newsreader, Newsreader italic |
 | `assets/images/` | Optimised project, lab and profile imagery |

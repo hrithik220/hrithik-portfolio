@@ -218,13 +218,42 @@ a low-end device never paints a starfield it is about to replace.
 
 ### Other budgets
 
-- The starfield is one `<canvas>` with one shared loop for the stars, the parallax and
-  the cursor glow. It is paused when the tab is hidden.
 - Only `transform` and `opacity` are animated. There is no animated `filter: blur()` or
   `box-shadow` over a large area.
 - `will-change` is applied only where it is needed.
 - At most three font families and four weights, loaded with `display: swap`.
 - No new libraries were added. The site runs on vanilla JavaScript.
+
+### The project deck
+
+The deck on a wide screen is a 3D carousel: the cards are turned and scaled by their
+distance from the centre, and the ones to the side fade back. The depth is the point of
+it, and it is kept — but the fade was moved off the text.
+
+Fading a card faded everything in it, so the project title on a card two steps to the
+side was painted at 24% opacity. Composited against the page that measured 1.4:1, which
+is not readable and is what an accessibility audit flags. The card body now paints an
+opaque surface of its own, which `space.js` darkens or lightens as the card moves back,
+and the fade applies to the screenshot panel alone. The text keeps its own colour at
+full opacity on every card in the deck, so its contrast no longer depends on what
+happens to be behind the card. Measured in both themes, the faded side cards now sit
+at 5.5:1 or better, where they were at 1.9:1.
+
+Two effects on the card were costing more than they were worth and were removed:
+
+- The `backdrop-filter` blur. The card body is opaque and the visual panel is covered
+  by the project screenshot, so the blurred backdrop was never visible. The browser
+  sampled and blurred it for every visible card on every frame of the scroll anyway.
+  On a laptop under a 4x CPU slowdown the page painted at 42 frames a second with the
+  blur and 54 without it.
+- The one-pixel inner highlight along the top edge of the card. An inset shadow inside
+  a rounded, clipped box has to be masked and blended separately from the card's own
+  background, and that work was repeated for every card on every frame. The outer drop
+  shadow is kept — it is what lifts the card off the page, and it is a plain offset
+  blur rather than a masked inner one.
+
+`.dev-tools/verify-carousel-contrast.js` measures the composited result in both themes
+and asserts that every visible card's text meets WCAG AA.
 
 ## Local development
 

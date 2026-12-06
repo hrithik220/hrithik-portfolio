@@ -109,6 +109,128 @@
     var flowQuery = window.matchMedia('(pointer: coarse), (max-width: 900px)');
     var touchMode = flowQuery.matches;
 
+    /* The colour the card body takes at a given depth.
+     *
+     * The card is a translucent panel, so fading the card faded its text
+     * along with it. The text now sits on its own surface, and the
+     * surface is darkened as the card moves back. That keeps the depth
+     * the deck was built for and keeps every card's text at the same
+     * contrast, whatever happens to be behind the card.
+     *
+     * The two colours are read from the stylesheet rather than hard-coded
+     * here, so the surface follows the theme when the reader switches
+     * between the light and dark themes. */
+    var surfaceColours = null;
+
+    function readSurfaceColours() {
+      var probe = cards[0];
+      if (!probe) return null;
+      /* The translucent panel is the `.pcard` inside the card, not the
+         card itself, so that is where the colour has to be read from. */
+      var panel = probe.querySelector('.pcard');
+      if (!panel) return null;
+      var card = getComputedStyle(panel);
+      /* The page colour behind the deck, which is what the surface is
+         mixed towards as the card goes back.
+
+         It is read from the `--canvas` custom property rather than from
+         the body's background. The body paints `background: var(--canvas)`,
+         but that rule lives under the theme's attribute selector, so the
+         body's *computed* background was still the previous theme's colour
+         at the moment the carousel repainted itself. The custom property
+         on the root element is the source of truth and is always current,
+         so the surface never mixes a light panel over a dark page. */
+      var rootStyle = getComputedStyle(document.documentElement);
+      var page = rootStyle.getPropertyValue('--canvas').trim();
+      if (!page) page = getComputedStyle(document.body).backgroundColor;
+      return {
+        card: card.backgroundColor,
+        page: page
+      };
+    }
+
+    function parseRgba(value) {
+      var raw = String(value || '').trim();
+      if (!raw) return null;
+      /* A hex colour has no alpha channel, so it is opaque. */
+      var hex = raw.match(/^#([0-9a-f]{3,8})$/i);
+      if (hex) {
+        var h = hex[1];
+        if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        if (h.length === 6) h = h + 'ff';
+        if (h.length !== 8) return null;
+        return {
+          r: parseInt(h.slice(0, 2), 16),
+          g: parseInt(h.slice(2, 4), 16),
+          b: parseInt(h.slice(4, 6), 16),
+          a: parseInt(h.slice(6, 8), 16) / 255
+        };
+      }
+      var m = raw.match(/[\d.]+/g);
+      if (!m) return null;
+      return {
+        r: Number(m[0]),
+        g: Number(m[1]),
+        b: Number(m[2]),
+        a: m.length > 3 ? Number(m[3]) : 1
+      };
+    }
+
+    function mix(a, b, t) {
+      return [
+        Math.round(a.r + (b.r - a.r) * t),
+        Math.round(a.g + (b.g - a.g) * t),
+        Math.round(a.b + (b.b - a.b) * t)
+      ];
+    }
+
+    /* `mix` returns a plain [r, g, b] array, so the result has to be
+       turned back into a colour object before it can be mixed again.
+       Passing the array straight back into `mix` gave `undefined` on every
+       channel, which is where the `rgb(NaN,NaN,NaN)` surface came from. */
+    function asRgb(triple) {
+      return { r: triple[0], g: triple[1], b: triple[2], a: 1 };
+    }
+
+    function surfaceFor(abs) {
+      if (!surfaceColours) surfaceColours = readSurfaceColours();
+      if (!surfaceColours) return '';
+      var card = parseRgba(surfaceColours.card);
+      var page = parseRgba(surfaceColours.page);
+      if (!card || !page) return '';
+      /* A transparent panel colour would mix to NaN and the browser would
+         drop the whole declaration. Fall back to the page colour, which
+         is always opaque, so the surface is always a valid colour. */
+      if (!isFinite(card.r + card.g + card.b)) return '';
+      if (card.a === 0) card = { r: page.r, g: page.g, b: page.b, a: 1 };
+      /* The card's own colour is translucent over the page. Resolve it
+         against the page first, so the mix that follows works on solid
+         colours. */
+      var solid = asRgb(mix(page, card, card.a));
+      /* A card one step back is dimmed by a tenth, two steps by a fifth.
+         The text on it keeps its own colour, so its contrast only ever
+         improves as the surface darkens in the dark theme and degrades
+         very slightly in the light one. */
+      var t = Math.min(abs, 3) * 0.1;
+      var out = mix(solid, page, t);
+      return 'rgb(' + out[0] + ',' + out[1] + ',' + out[2] + ')';
+    }
+
+    /* The theme can change while the page is open, and the surface has
+       to follow it. */
+    if (window.matchMedia) {
+      var themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      var onThemeChange = function () {
+        surfaceColours = null;
+        writeState();
+      };
+      if (typeof themeQuery.addEventListener === 'function') {
+        themeQuery.addEventListener('change', onThemeChange);
+      } else if (typeof themeQuery.addListener === 'function') {
+        themeQuery.addListener(onThemeChange);
+      }
+    }
+
     function writeState() {
       stage.style.setProperty('--i', String(active));
       var flow = flowQuery.matches;
@@ -124,10 +246,24 @@
           card.style.setProperty('--depth', '0');
           card.style.setProperty('--scale', '1');
           card.style.setProperty('--fade', '1');
+          card.style.setProperty('--body-surface', '');
         } else {
           card.style.setProperty('--depth', String(Math.min(abs, 3) * 120));
           card.style.setProperty('--scale', (1 - Math.min(abs, 3) * 0.12).toFixed(3));
-          card.style.setProperty('--fade', (abs > 2.4 ? 0 : (1 - Math.min(abs, 3) * 0.38)).toFixed(3));
+          /* The fade gives the deck its depth. It used to run all the way
+             down to zero, so a card two steps to the side sat at 0.24 and
+             its text was genuinely hard to read — Lighthouse measured the
+             composited result at 1.4:1 against the page. The fade now
+             stops at 0.45 for the cards that are still on screen, which
+             keeps the depth without making the text unreadable, and a
+             card more than 2.4 steps away is hidden outright.
+
+             The fade applies to the card's visual panel only. The body
+             keeps its own surface, which is darkened with the depth, so
+             the text on it never changes opacity. */
+          var fade = abs > 2.4 ? 0 : Math.max(0.45, 1 - Math.min(abs, 3) * 0.38);
+          card.style.setProperty('--fade', fade.toFixed(3));
+          card.style.setProperty('--body-surface', surfaceFor(abs));
         }
         var isActive = (i === active);
         if (isActive) card.setAttribute('data-active', 'true');
@@ -154,6 +290,31 @@
       flowQuery.addEventListener('change', function () {
         touchMode = flowQuery.matches;
         writeState();
+      });
+    }
+
+    /* The card surfaces are painted from the theme's colours, so they
+       have to be repainted when the theme changes. */
+    stage.addEventListener('carousel:refresh', function () {
+      surfaceColours = null;
+      writeState();
+    });
+
+    /* The theme attribute can be changed by anything: the toggle button,
+       the inline head script, a script that sets `data-theme` directly,
+       or a test harness. An observer catches every one of those, where
+       listening only for the custom `themechange` event would miss the
+       cases that do not dispatch it — and a card surface left over from
+       the previous theme is a text-on-dark contrast failure waiting to
+       happen. */
+    if (typeof MutationObserver === 'function') {
+      var themeObserver = new MutationObserver(function () {
+        surfaceColours = null;
+        writeState();
+      });
+      themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme']
       });
     }
 
@@ -307,5 +468,16 @@
       return stageEl ? parseFloat(stageEl.style.getPropertyValue('--i')) || 0 : 0;
     }
   };
+
+  /* The card surfaces are painted from the theme's colours, so they have
+     to be repainted when the theme changes. The event is turned into a
+     `carousel:refresh`, which the carousel listens for, so the carousel
+     does not have to know how the theme is set. */
+  document.documentElement.addEventListener('themechange', function () {
+    var stageEl = $('#carouselStage');
+    if (!stageEl) return;
+    var event = new Event('carousel:refresh');
+    stageEl.dispatchEvent(event);
+  });
 
 })();

@@ -38,7 +38,29 @@ function check(label, ok, detail) {
   if (!ok) failures++;
 }
 
-async function measure(browser, name, width, height, dpr) {
+async function measure(name, width, height, dpr) {
+  /* Each profile gets its own browser.
+   *
+   * Sharing one browser between the two profiles meant the second
+   * measurement ran while the first one's page was still being torn down,
+   * and the machine was still busy with the first run's network stack and
+   * renderer. Under a 4x CPU throttle that was enough to push the laptop
+   * LCP past its threshold even though the same page measured well under
+   * it on its own — the same code, the same network profile, a different
+   * number only because of what else the machine was doing.
+   *
+   * A fresh browser per profile is also closer to the real thing: a
+   * visitor on a laptop arrives at the page in a browser that has just
+   * started, not in one that has already loaded the site on a phone. */
+  const browser = await launchBrowser({ protocolTimeout: 300000 });
+  try {
+    return await measureIn(browser, name, width, height, dpr);
+  } finally {
+    await closeBrowser(browser);
+  }
+}
+
+async function measureIn(browser, name, width, height, dpr) {
   const page = await browser.newPage();
   const client = await page.createCDPSession();
   await client.send('Network.enable');
@@ -236,12 +258,10 @@ async function measure(browser, name, width, height, dpr) {
 }
 
 async function main() {
-  const browser = await launchBrowser();
-
   try {
     console.log('=== Throttled measurement: 4x CPU slowdown, Slow 4G ===');
-    await measure(browser, 'mobile 390x844', 390, 844, 3);
-    await measure(browser, 'laptop 1366x768', 1366, 768, 1);
+    await measure('mobile 390x844', 390, 844, 3);
+    await measure('laptop 1366x768', 1366, 768, 1);
 
     /* The JavaScript budget is measured on the files themselves, gzipped,
        because that is what is sent. */
@@ -258,8 +278,9 @@ async function main() {
     files.forEach((f) => console.log('  ' + f));
     console.log('  total: ' + Math.round(jsGzip / 1024) + ' KB gzip');
     check('total JavaScript under 60 KB gzip', jsGzip < 60 * 1024, Math.round(jsGzip / 1024) + ' KB gzip');
-  } finally {
-    await browser.close();
+  } catch (err) {
+    console.error(err);
+    process.exit(1);
   }
 
   console.log('');

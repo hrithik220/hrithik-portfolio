@@ -71,6 +71,13 @@
        whether the theme has been set before. */
     if (root.getAttribute('data-theme') !== t) {
       root.setAttribute('data-theme', t);
+      /* The carousel paints its card surfaces from the theme's colours,
+         so it has to be told that the theme changed. A custom event is
+         used rather than a second listener on the button, so the
+         carousel does not have to know how the theme is set. */
+      try {
+        root.dispatchEvent(new CustomEvent('themechange', { detail: { theme: t } }));
+      } catch (e) { /* CustomEvent is not available */ }
     }
     var meta = $('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', t === 'dark' ? '#05060a' : '#eef0f6');

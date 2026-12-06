@@ -20,11 +20,13 @@
     "verify:fontpreload": "node .dev-tools/verify-font-preload.js http://127.0.0.1:8899/",
     "verify:navigation": "node .dev-tools/verify-navigation.js http://127.0.0.1:8899/",
     "verify:assetpaths": "node .dev-tools/verify-asset-paths.js",
+    "verify:carousel": "node .dev-tools/verify-carousel-contrast.js http://127.0.0.1:8899/",
+    "verify:wordmark": "node .dev-tools/verify-wordmark.js",
     "build:css": "node .dev-tools/build-css.js",
     "build:fonts": "node .dev-tools/subset-fonts.js",
     "capture": "node .dev-tools/capture-shots.js http://127.0.0.1:8899/",
     "make:og-card": "node .dev-tools/make-og-card.js",
-    "verify": "npm run verify:responsive && npm run verify:behaviour && npm run verify:content && npm run verify:html && npm run verify:regressions && npm run verify:fonts && npm run verify:fontpreload && npm run verify:images && npm run verify:palette && npm run verify:assets && npm run verify:assetpaths && npm run verify:navigation && npm run verify:performance && npm run verify:throttled",
+    "verify": "npm run verify:responsive && npm run verify:behaviour && npm run verify:content && npm run verify:html && npm run verify:regressions && npm run verify:fonts && npm run verify:fontpreload && npm run verify:images && npm run verify:palette && npm run verify:carousel && npm run verify:wordmark && npm run verify:assets && npm run verify:assetpaths && npm run verify:navigation && npm run verify:performance && npm run verify:throttled",
     "verify:images": "node .dev-tools/verify-images.js http://127.0.0.1:8899/"
   },
   "devDependencies": {

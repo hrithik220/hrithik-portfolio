@@ -2248,7 +2248,9 @@ body > * { position: relative; z-index: 1; }
     rotateY(calc(var(--shift) * -22deg))
     rotateZ(calc(var(--shift) * 1.6deg))
     scale(var(--scale));
-  opacity: var(--fade);
+  
+
+  opacity: 1;
   transition:
     transform .7s var(--ease-out),
     opacity .5s var(--ease-out);
@@ -2262,6 +2264,16 @@ body > * { position: relative; z-index: 1; }
   z-index: 2;
 }
 
+ 
+.carousel__card .pcard__visual {
+  opacity: var(--fade);
+  transition: opacity .5s var(--ease-out);
+}
+
+.carousel__card .pcard__body {
+  background: var(--body-surface, var(--glass-bg));
+}
+
 .pcard {
   position: relative;
   display: flex;
@@ -2272,10 +2284,9 @@ body > * { position: relative; z-index: 1; }
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   box-shadow:
-    inset 0 1px 0 var(--glass-inner),
     0 40px 80px -30px rgba(0, 0, 0, .75);
-  backdrop-filter: blur(14px) saturate(120%);
-  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  
+
   text-align: left;
 }
 
@@ -2283,6 +2294,8 @@ body > * { position: relative; z-index: 1; }
 .pcard__visual {
   position: relative;
   overflow: hidden;
+  
+
   background: var(--pcard-accent);
   
 

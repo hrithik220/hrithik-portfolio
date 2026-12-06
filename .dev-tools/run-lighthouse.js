@@ -13,6 +13,10 @@ const { findEdge } = require('./browser');
 
 const TARGET = process.argv[2] || 'https://hrithiksilawat.vercel.app/';
 const PRESET = process.argv[3] || 'mobile';
+/* The theme the page is audited in. The site stores the visitor's choice
+ * in local storage, so a run has to set it before the first paint for
+ * the audit to see the theme it is asking about. */
+const THEME = process.argv[4] || 'dark';
 
 /* Lighthouse 13 is an ES module, so it is loaded with a dynamic import
  * rather than a require. */
@@ -50,17 +54,41 @@ const chromeLauncher = require('chrome-launcher');
         screenEmulation: PRESET === 'desktop'
           ? { mobile: false, width: 1350, height: 940, deviceScaleFactor: 1, disabled: false }
           : { mobile: true, width: 390, height: 844, deviceScaleFactor: 2.625, disabled: false },
-        throttlingMethod: 'simulate'
+        throttlingMethod: 'simulate',
+        /* The theme is stored in local storage, so it has to be written
+         * before the page's own script reads it. */
+        extraSettings: {}
       }
     };
+
+    /* Seed the theme in the same browser profile the audit will use, so
+     * the page paints in the theme being audited. */
+    if (THEME) {
+      const puppeteer = require('puppeteer');
+      const seed = await puppeteer.connect({
+        browserURL: 'http://127.0.0.1:' + chrome.port,
+        defaultViewport: null
+      });
+      try {
+        const seedPage = await seed.newPage();
+        await seedPage.goto(TARGET, { waitUntil: 'domcontentloaded' });
+        await seedPage.evaluate((t) => {
+          try { localStorage.setItem('hrithik-theme', t); } catch (e) {}
+        }, THEME);
+        await seedPage.close();
+      } finally {
+        await seed.disconnect();
+      }
+    }
 
     const runnerResult = await lighthouse(TARGET, { port: chrome.port, output: 'json', logLevel: 'error' }, config);
     const lhr = runnerResult.lhr;
 
-    const outFile = path.join(__dirname, 'lighthouse-' + PRESET + '.json');
+    const outFile = path.join(__dirname, 'lighthouse-' + PRESET + '-' + THEME + '.json');
     fs.writeFileSync(outFile, runnerResult.report, 'utf8');
 
     console.log('=== Lighthouse: ' + PRESET + ' ===');
+    console.log('Theme: ' + THEME);
     console.log('URL: ' + TARGET);
     console.log('Browser: Microsoft Edge (headless)');
     console.log('');
