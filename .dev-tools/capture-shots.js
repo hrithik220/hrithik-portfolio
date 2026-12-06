@@ -2,6 +2,7 @@
  * Run: node capture-shots.js [url] [outDir]
  */
 const puppeteer = require('puppeteer');
+const { launchBrowser, closeBrowser } = require('./browser');
 const fs = require('fs');
 const path = require('path');
 
@@ -14,7 +15,7 @@ const SHOTS = [
   { name: 'desktop-projects',w: 1440, h: 1000, theme: 'light', scroll: '#projects' },
   { name: 'desktop-research',w: 1440, h: 1000, theme: 'light', scroll: '#research' },
   { name: 'desktop-hardware',w: 1440, h: 1000, theme: 'light', scroll: '#hardware' },
-  { name: 'desktop-hardware-lab', w: 1440, h: 1000, theme: 'light', scroll: '#hardware .hw:nth-child(3)' },
+  { name: 'desktop-hardware-lab', w: 1440, h: 1000, theme: 'light', scroll: '#hardware' },
   { name: 'desktop-skills',  w: 1440, h: 1000, theme: 'light', scroll: '#skills' },
   { name: 'desktop-contact', w: 1440, h: 1000, theme: 'light', scroll: '#contact' },
   { name: 'desktop-dark-hero',w:1440,h: 900,  theme: 'dark',  scroll: 0 },
@@ -25,12 +26,24 @@ const SHOTS = [
   { name: 'mobile-research', w: 390,  h: 844,  theme: 'light', scroll: '#research' },
   { name: 'mobile-contact',  w: 390,  h: 844,  theme: 'light', scroll: '#contact' },
   { name: 'mobile-dark-hero',w: 390,  h: 844,  theme: 'dark',  scroll: 0 },
-  { name: 'tablet-projects', w: 768,  h: 1024, theme: 'light', scroll: '#projects' }
+  { name: 'tablet-projects', w: 768,  h: 1024, theme: 'light', scroll: '#projects' },
+
+  /* ---- The cinematic space layer, in both themes and at the three
+     widths named in the brief. The carousel gets its own shot because
+     it is the piece that can break at a given width. ---- */
+  { name: 'space-desktop-hero',      w: 1440, h: 900, theme: 'dark',  scroll: 0 },
+  { name: 'space-desktop-carousel',   w: 1440, h: 900, theme: 'dark',  scroll: '#projectCarousel' },
+  { name: 'space-tablet-carousel',   w: 768,  h: 1024, theme: 'dark', scroll: '#projectCarousel' },
+  { name: 'space-mobile-carousel',   w: 390,  h: 844, theme: 'dark',  scroll: '#projectCarousel' },
+  { name: 'space-light-carousel',    w: 1440, h: 900, theme: 'light', scroll: '#projectCarousel' },
+  { name: 'space-desktop-about',     w: 1440, h: 900, theme: 'dark',  scroll: '#about' },
+  { name: 'space-desktop-skills',    w: 1440, h: 900, theme: 'dark',  scroll: '#skills' },
+  { name: 'space-mobile-hero',       w: 390,  h: 844, theme: 'dark',  scroll: 0 }
 ];
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+  const browser = await launchBrowser();
 
   for (const s of SHOTS) {
     const page = await browser.newPage();
@@ -58,7 +71,10 @@ const SHOTS = [
         const el = document.querySelector(sel);
         const nav = document.getElementById('nav');
         const off = nav ? nav.getBoundingClientRect().height + 18 : 80;
-        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - off, behavior: 'instant' });
+        /* A missing target must not abort the whole capture run: the shot
+           is taken at the current scroll position instead. */
+        const top = el ? el.getBoundingClientRect().top + window.scrollY - off : 0;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
       }, s.scroll);
     }
 

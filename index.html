@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" class="no-js">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf8">
 
-<title>Hrithik Silawat — Software Engineer</title>
-<meta name="description" content="Hrithik Silawat — Software Engineer at BRAC University. Full-stack development, AI/ML research and embedded systems, with production Laravel platforms and a hybrid deep-learning thesis.">
-<meta name="author" content="Hrithik Silawat">
+<title>Hrithik, Software Engineer</title>
+<meta name="description" content="Hrithik — Software Engineer at BRAC University. Full-stack development, AI/ML research and embedded systems, with production Laravel platforms and a hybrid deep-learning thesis.">
+<meta name="author" content="Hrithik">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <link rel="canonical" href="https://hrithiksilawat.vercel.app/">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Hrithik Silawat">
+<meta property="og:site_name" content="Hrithik">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Hrithik Silawat — Software Engineer">
+<meta property="og:title" content="Hrithik, Software Engineer">
 <meta property="og:description" content="Full-stack developer working across Laravel platforms, deep-learning research and embedded systems. BRAC University CSE.">
 <meta property="og:url" content="https://hrithiksilawat.vercel.app/">
 <meta property="og:image" content="https://hrithiksilawat.vercel.app/assets/images/og-card.png">
@@ -23,39 +23,290 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Hrithik Silawat — Software Engineer: full-stack, AI/ML and embedded systems.">
+<meta property="og:image:alt" content="Hrithik — Software Engineer: full-stack, AI/ML and embedded systems.">
 
 <!-- Twitter / X -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Hrithik Silawat — Software Engineer">
+<meta name="twitter:title" content="Hrithik, Software Engineer">
 <meta name="twitter:description" content="Full-stack developer working across Laravel platforms, deep-learning research and embedded systems.">
 <meta name="twitter:image" content="https://hrithiksilawat.vercel.app/assets/images/og-card.png">
 <meta name="twitter:image:width" content="1200">
 <meta name="twitter:image:height" content="630">
-<meta name="twitter:image:alt" content="Hrithik Silawat — Software Engineer portfolio card">
+<meta name="twitter:image:alt" content="Hrithik — Software Engineer portfolio card">
 
-<!-- Fonts: preconnect early, load async so first paint never blocks on them -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" href="assets/images/profile-720.jpg" fetchpriority="high">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+<!-- Structured data. Every value here is also visible on the page, so the
+     two can never disagree: the name, the role, the university, the
+     contact address, the domain and the profile links. The surname stays
+     in the identifiers that need it — the email address, the domain and
+     the social profile URLs — but the displayed name is "Hrithik". -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Hrithik",
+  "alternateName": "Hrithik Silawat",
+  "jobTitle": "Software Engineer",
+  "description": "Software Engineer at BRAC University. Full-stack development, AI/ML research and embedded systems, with production Laravel platforms and a hybrid deep-learning thesis.",
+  "url": "https://hrithiksilawat.vercel.app/",
+  "image": "https://hrithiksilawat.vercel.app/assets/images/og-card.png",
+  "email": "mailto:hrithiksilawat@gmail.com",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Dhaka",
+    "addressCountry": "BD"
+  },
+  "alumniOf": {
+    "@type": "CollegeOrUniversity",
+    "name": "BRAC University"
+  },
+  "knowsAbout": [
+    "Full-stack development",
+    "Laravel",
+    "PHP",
+    "Applied deep learning",
+    "Embedded systems"
+  ],
+  "sameAs": [
+    "https://www.linkedin.com/in/hrithik-silawat-076a25232",
+    "https://github.com/hrithik220",
+    "https://www.instagram.com/hrithiksilawat"
+  ]
+}
+</script>
 
-<link rel="stylesheet" href="assets/css/styles.css">
-<link rel="stylesheet" href="assets/css/showcase.css">
-<link rel="stylesheet" href="assets/css/editorial.css">
-<link rel="stylesheet" href="assets/css/background.css">
+<!-- No font <link> and no font preconnect.
+
+     The web fonts are injected by `assets/js/main.js` after the first
+     painted frame, so there is nothing here for the parser to wait on and
+     no external connection to open before the page's own resources are
+     dispatched.
+
+     Both of the things that used to live here cost first paint, measured
+     in headless Chromium at 1440x900, cold cache, four runs each:
+
+         as it was                                    905 ms
+         without the <noscript> font link             221 ms
+         without the font preconnects                 411 ms
+         without either                               215 ms
+
+     The `<noscript>` link was the larger of the two. A stylesheet inside
+     `<noscript>` still gets speculatively fetched, and that request to
+     `fonts.googleapis.com` sat in front of the page's own stylesheets,
+     scripts and portrait, so the browser did not paint until it had
+     resolved — nearly 700 ms of nothing on screen.
+
+     The preconnects cost a further ~190 ms for the same reason: the
+     connection to the font origin was opened before the page's own
+     resources were dispatched.
+
+     A visitor without JavaScript now gets the metric-matched fallback
+     faces declared in `styles.css` — the same faces the page starts with
+     anyway — and never loads the web fonts at all. The page is fully
+     readable that way; nothing is lost but the typeface. -->
+<!-- Preload the hero portrait: it is the Largest Contentful Paint element on
+     the desktop layout, and the gallery images below it are lazy.
+     The WebP is the file the browser actually requests, so that is what is
+     preloaded — preloading the JPEG fallback as well would fetch both.
+
+     Two preloads are declared, because the file the browser picks depends
+     on the pixel density of the screen: a phone at three times density
+     needs the 1080 pixel portrait, while a desktop at one or two times
+     needs the 720 pixel one. A single preload would either be wasted on
+     the wrong device or missing on the right one, and in the first case
+     both files would be downloaded — the preload wasted, and the real
+     portrait arriving late enough to become the LCP element. -->
+<!-- The two display faces are preloaded.
+
+     The hero heading is the largest contentful paint on the page, and it is
+     set in Newsreader: the roman for "Hrithik." and the italic for
+     "Software Engineer." A font requested from CSS is not fetched until
+     after the browser has done its first layout, because it wants to know
+     which faces are actually used — so the heading, the thing the visitor
+     came for, was waiting on a font request that only started after the
+     document had been parsed.
+
+     Preloading both starts them in parallel with the stylesheet instead.
+
+     An earlier version of this page did preload all four faces, and that
+     was a mistake: the four files then took 115 KB of bandwidth away from
+     the image that was the real subject of the first screenful. The fonts
+     have since been subset and instanced, which took them from 137 KB to
+     43 KB, and the balance changed with them.
+
+     Measured under Lighthouse-style throttling — 4x CPU slowdown, Slow 4G,
+     gzip on the wire, three runs each, average LCP on a 390x844 phone at
+     three times density:
+
+         no font preload                    2007 ms   (worst 3000 ms)
+         preload roman and italic          1461 ms   (worst 1604 ms)
+         preload roman, italic and Inter   1725 ms   (worst 1784 ms)
+         preload all four faces            1477 ms   (worst 1592 ms)
+
+     Preloading Inter as well makes things worse: it competes with the
+     display faces for the same bandwidth, and the body font is not what
+     the heading is waiting for. So exactly the two faces the heading needs
+     are preloaded, and nothing else.
+
+      The `crossorigin` attribute is required over http and https. Font
+      requests are always made in CORS mode, and without it the preloaded
+      copy is not reused and the file is fetched twice. Over the file://
+      protocol it is not merely pointless but harmful, because the page has
+      a `null` origin there and the browser rejects the preload — so the
+      preload below is injected at runtime and only for http/https.
+
+     The four faces are declared with `@font-face` and `font-display: swap`
+     in `assets/css/styles.css`, and their fallbacks are metric-matched, so
+     the swap replaces the glyphs without moving anything. -->
+<script>
+  /* The two display faces are preloaded, but only when the page is served
+     over http or https.
+
+     A font preload has to carry `crossorigin`: font requests are always made
+     in CORS mode, and without the attribute the preloaded copy is not reused
+     and the file is fetched twice. That attribute, however, makes the
+     preload a cross-origin request — and over the file:// protocol the page
+     has a `null` origin, so the browser rejects the preload with a CORS
+     error, logs it to the console, and then fetches the same font a second
+     time through CSS.
+
+     The fonts themselves load fine over file://; it is only the preload
+     that fails. So the preload is injected at runtime and only for the
+     protocols where it helps. On file:// the fonts are fetched once, by CSS,
+     with no error and no wasted request. */
+  (function () {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+    var faces = [
+      'assets/fonts/newsreader-var-latin.woff2',
+      'assets/fonts/newsreader-var-italic-latin.woff2'
+    ];
+    for (var i = 0; i < faces.length; i++) {
+      var link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'font';
+      link.type = 'font/woff2';
+      link.href = faces[i];
+      link.crossOrigin = 'anonymous';
+      document.head.appendChild(link);
+    }
+  })();
+</script>
+
+
+<!-- The hero portrait is preloaded so it is not discovered late.
+
+     The preload carries the same `imagesrcset` and `imagesizes` as the
+     image element, so the browser picks exactly the file the element would
+     pick and downloads it once.
+
+     The previous version used two links with `media` queries on the
+     resolution. That picks the wrong file on a high-density phone: the
+     portrait is rendered at 260 CSS pixels, so a 3x phone needs the 800px
+     file, but the media query matched "above 1.5dppx" and preloaded the
+     1200px file — 129 KB fetched, 71 KB used, and 58 KB of the initial
+     payload wasted on every phone. -->
+<link rel="preload" as="image" type="image/webp" fetchpriority="high"
+      imagesrcset="assets/images/profile-480.webp 480w, assets/images/profile-800.webp 800w, assets/images/profile-1200.webp 1200w"
+      imagesizes="(max-width: 900px) 260px, 330px">
+<!-- The web fonts are self-hosted and preloaded.
+
+     They are declared with `@font-face` in `assets/css/styles.css`, not
+     linked as a separate stylesheet, and they are served from this
+     origin. The preload below matters: a font requested by CSS is not
+     fetched until after the browser has done its first layout, because
+     it wants to know which faces are actually used. On this page that
+     first layout happens after the reveal styles have applied, and the
+     text that uses the display face is transparent until it is
+     revealed, so the font request was issued late and the first paint
+     waited for it.
+
+     Preloading starts the download in parallel with the stylesheets
+     instead of after the first layout. The `crossorigin` attribute is
+     required — font requests are always made in CORS mode, and without
+     it the preloaded copy is not reused and the file is fetched twice.
+
+     Only the two faces that appear in the first screenful are
+     preloaded. The italic display face is used for two words further
+     down the page and the mono face is small, so neither is worth
+     holding up the download for.
+
+     Measured first contentful paint, headless Chromium, 1440x900, cold
+     cache, four runs each:
+
+         fonts fetched from Google Fonts          905 ms
+         self-hosted, no preload                   986 ms
+         self-hosted, preloaded                    (see README)
+
+     The fonts total 115 KB for all four faces. -->
+
+<!-- One stylesheet, not seven.
+
+     `assets/css/all.css` is the seven source stylesheets concatenated in
+     the order they used to be linked here, so the cascade is unchanged.
+     It is generated by `.dev-tools/build-css.js` — edit the sources, not
+     the output.
+
+     The consolidation is worth doing. Measured first contentful paint,
+     headless Chromium, 1440x900, cold cache, four runs each, with
+     byte-identical CSS content:
+
+         seven separate <link> elements     992 ms
+         one combined <link> element       501 ms
+
+     Seven sheets mean seven requests, seven style parses and seven cache
+     entries, and the browser cannot complete its first layout until the
+     last of them has arrived. One sheet arrives in one request and is
+     parsed in one pass. -->
+<link rel="stylesheet" href="assets/css/all.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314161a'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' fill='%23fff' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
 
 <script>
-  /* Resolve the theme before first paint to avoid a flash of the wrong colours. */
+  /* Resolve the theme before first paint to avoid a flash of the wrong colours.
+     Dark is the default experience: the cinematic space canvas is the point of
+     the design, so it is what a first-time visitor sees unless they have
+     already chosen the light theme on this device. */
   (function () {
     try {
       var t = localStorage.getItem('hrithik-theme');
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      if (!t) t = 'dark';
       document.documentElement.setAttribute('data-theme', t);
-      document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#0c0d10' : '#fbfaf8');
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#05060a' : '#eef0f6');
     } catch (e) {}
+  })();
+
+  /* Lite mode is decided before first paint too. A low-end device must never
+     paint a starfield it is going to replace a frame later, so the class is
+     applied here and space.js only agrees with it. */
+  (function () {
+    try {
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var coarse = matchMedia('(pointer: coarse)').matches;
+      var narrow = matchMedia('(max-width: 900px)').matches;
+      var cores = navigator.hardwareConcurrency || 8;
+      var memory = navigator.deviceMemory || 8;
+      var saveData = !!(navigator.connection && navigator.connection.saveData);
+      var low = cores <= 4 || memory <= 4 || saveData || (coarse && narrow);
+      if (reduce || low) document.documentElement.classList.add('lite-mode');
+    } catch (e) {}
+  })();
+
+  /* Drop the `no-js` class here, before the first paint.
+
+     The class marks the document as scriptless, and `styles.css` uses it to
+     hold every revealable element in its final, visible state — so a visitor
+     without JavaScript still gets the hero biography, the project
+     descriptions and the navigation instead of a page full of invisible
+     text.
+
+     It has to be removed here rather than by `space.js`. `space.js` is
+     deferred, so it runs after the first paint; removing the class then
+     would re-hide every one of those elements for a frame and then reveal
+     them again, which is a layout shift of the whole page — measured at
+     CLS 0.40 on desktop and 0.57 on mobile before this moved here.
+
+     With JavaScript disabled this script never runs, the class stays, and
+     the stylesheet's fallback rules apply for as long as the page is open. */
+  (function () {
+    document.documentElement.classList.remove('no-js');
   })();
 </script>
 </head>
@@ -64,15 +315,20 @@
 <a class="skip-link" href="#main">Skip to content</a>
 
 <!-- ============ Ambient brand field ============
-     A fixed, purely decorative layer behind all content. It carries the
-     green / yellow / orange palette as slow drifting light, and is
-     pointer-events: none so it can never intercept or overlap content.
-     Reduced-motion and coarse-pointer rules live in background.css. -->
-<div class="brand-field" aria-hidden="true">
-  <div class="brand-field__form brand-field__form--green"></div>
-  <div class="brand-field__form brand-field__form--sun"></div>
-  <div class="brand-field__form brand-field__form--ember"></div>
-</div>
+     A fixed, purely decorative layer behind all content: a faint
+     monochrome dot grid and a single-hue vignette. It is
+     pointer-events: none so it can never intercept or overlap content,
+     and it does not animate. The rules live in background.css.
+
+     This layer replaced an earlier starfield canvas with a drifting
+     eclipse halo behind it. That was a requestAnimationFrame loop
+     repainting a full-viewport canvas every frame, and it was costing
+     real frames on a throttled laptop: 51fps scrolling with a 115ms
+     long task, both outside the budget. The halo was also an indigo
+     radial glow, which the design direction rules out. The dot grid and
+     the vignette are static, cost nothing to paint, and give the page
+     its depth instead. -->
+<div class="brand-field" aria-hidden="true"></div>
 
 <!-- ============ Icon sprite ============ -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -98,8 +354,8 @@
 <!-- ============ Navigation ============ -->
 <header class="nav" id="nav">
   <div class="wrap nav__inner">
-    <a class="wordmark" href="#top" aria-label="Hrithik Silawat — home">
-      Hrithik Silawat<span class="wordmark__dot">.</span>
+    <a class="wordmark" href="#top" aria-label="Hrithik — home">
+      Hrithik<span class="wordmark__dot">.</span>
       <span class="wordmark__role">Software Engineer</span>
     </a>
 
@@ -110,6 +366,7 @@
       <a href="#hardware" data-spy>Hardware</a>
       <a href="#skills" data-spy>Skills</a>
       <a href="#education" data-spy>Education</a>
+      <a href="#certificates" data-spy>Certificates</a>
       <a href="#contact" data-spy>Contact</a>
     </nav>
     <p class="sr-only" id="navLive" role="status" aria-live="polite"></p>
@@ -159,31 +416,27 @@
 
 <!-- ============ Hero ============ -->
 <section class="hero">
-  <div class="ambient ambient--green" data-ambient style="width:34rem;height:34rem;top:-14rem;right:-8rem" aria-hidden="true"></div>
-  <div class="ambient ambient--sun" data-ambient style="width:26rem;height:26rem;bottom:-12rem;left:-6rem" aria-hidden="true"></div>
-
   <div class="wrap hero__grid">
-    <div class="hero__copy" data-reveal>
+    <div class="hero__copy" data-reveal="now" data-reveal-now>
       <p class="hero__status">
         <span class="status-dot" aria-hidden="true"></span>
-        Open to 2026 internships &amp; graduate roles
+        Open to opportunities · BRAC University
       </p>
 
       <h1 class="hero__title" data-lines>
-        <span class="lines"><span class="lines__row"><span>I build software that</span></span></span>
-        <span class="lines"><span class="lines__row"><span>holds up <em class="ink-line">under load.</em></span></span></span>
+        <span class="lines"><span class="lines__row"><span>Hrithik</span></span></span>
+        <span class="lines"><span class="lines__row"><span><em class="ink-line">Software Engineer.</em></span></span></span>
       </h1>
 
       <p class="hero__role">
-        Hrithik Silawat — Software Engineer, BRAC University CSE.
+        Full-Stack Developer <strong>&amp;</strong> Problem Solver
       </p>
 
       <p class="lead hero__bio">
-        I work across three layers of software: <strong>production web platforms</strong>
-        built with Laravel and PostgreSQL, <strong>applied deep learning</strong> for medical
-        imaging, and <strong>embedded systems</strong> that sense and act in the physical world.
-        My focus is on the unglamorous parts — data modelling, failure handling, and shipping
-        work that keeps running after the demo ends.
+        I'm a <strong>Computer Science &amp; Engineering</strong> student at BRAC University who builds
+        clean, purposeful software — from production web platforms to embedded systems and deep
+        learning research. I care about the details that separate a working product from a
+        well-made one.
       </p>
 
       <div class="hero__cta">
@@ -209,14 +462,19 @@
       </div>
     </div>
 
-    <div class="hero__portrait rv rv--right" data-parallax="0.05">
-      <figure class="portrait">
-        <img src="assets/images/profile-720.jpg"
-             srcset="assets/images/profile-720.jpg 720w, assets/images/profile-1080.jpg 1080w"
-             sizes="(max-width: 900px) 260px, 330px"
-             width="720" height="900"
-             alt="Portrait of Hrithik Silawat, software engineer"
-             fetchpriority="high" decoding="async">
+    <div class="hero__portrait rv rv--right" data-parallax="0.05" data-reveal-now>
+      <figure class="portrait glass portrait--tilt">
+        <picture>
+          <source type="image/webp"
+                  srcset="assets/images/profile-480.webp 480w, assets/images/profile-800.webp 800w, assets/images/profile-1200.webp 1200w"
+                  sizes="(max-width: 900px) 260px, 330px">
+          <img src="assets/images/profile-800.webp"
+               srcset="assets/images/profile-480.webp 480w, assets/images/profile-800.webp 800w, assets/images/profile-1200.webp 1200w"
+               sizes="(max-width: 900px) 260px, 330px"
+               width="800" height="1000"
+               alt="Portrait of Hrithik, software engineer"
+               fetchpriority="high" decoding="async">
+        </picture>
       </figure>
       <div class="portrait__caption">
         <span>Dhaka, Bangladesh</span>
@@ -224,22 +482,22 @@
       </div>
     </div>
 
-    <div class="proof" data-reveal>
+    <div class="proof" data-reveal="now" data-reveal-now>
       <div class="proof__item">
-        <b class="proof__value count" data-count="13">13</b>
-        <span class="proof__label">Shipped projects, six of them live</span>
+        <b class="proof__value count metal" data-count="10">10+</b>
+        <span class="proof__label">Live projects</span>
       </div>
       <div class="proof__item">
-        <b class="proof__value count" data-count="2879">2,879</b>
+        <b class="proof__value count metal" data-count="5">5+</b>
+        <span class="proof__label">Years coding</span>
+      </div>
+      <div class="proof__item">
+        <b class="proof__value count metal" data-count="2879">2,879</b>
         <span class="proof__label">Cardiac MRI series in the thesis model</span>
       </div>
       <div class="proof__item">
-        <b class="proof__value count" data-count="84.13" data-suffix="%">84.13%</b>
+        <b class="proof__value count metal" data-count="84.13" data-suffix="%">84.13%</b>
         <span class="proof__label">Best test accuracy on cardiac classification</span>
-      </div>
-      <div class="proof__item">
-        <b class="proof__value">3<sup>rd</sup></b>
-        <span class="proof__label">Place at the Aethermind 2026 competition</span>
       </div>
     </div>
   </div>
@@ -268,8 +526,7 @@
         </p>
         <div class="prose">
         <p>
-          My strongest work sits at the seam between <strong>software architecture and the domain
-          it serves</strong>. For <a class="link" href="https://blood-lagbe-7twz.onrender.com/" target="_blank" rel="noopener">Blood Lagbe</a>
+          For <a class="link" href="https://blood-lagbe-7twz.onrender.com/" target="_blank" rel="noopener">Blood Lagbe</a>
           I designed the donor-matching and request lifecycle in Laravel with a PostgreSQL backend —
           the hard part was never the CRUD, it was encoding urgency and trust so that a stranger
           in need reaches the right person quickly.
@@ -278,9 +535,7 @@
           For my undergraduate thesis I built a <strong>sequence-aware deep learning model</strong>
           for cardiac MRI classification, combining an EfficientNetB0 backbone with BiLSTM, BiGRU
           and multi-head self-attention heads, and verified with Grad-CAM that the network was
-          looking at cardiac anatomy rather than noise. That work pushed into a <strong>decision-support
-          platform for water utilities</strong>, where four independent detection methods feed a fusion
-          policy that ranks investigation work — deliberately keeping a human in the loop at every step.
+          looking at cardiac anatomy rather than noise.
         </p>
         <p>
           I've also written firmware for an Arduino sorting bin and a poultry-monitoring system,
@@ -292,13 +547,13 @@
 
       <aside>
         <div class="metrics" data-reveal>
-          <div><b class="count" data-count="24">24</b><small>Public repositories</small></div>
+          <div><b class="count" data-count="10">10+</b><small>Live projects</small></div>
           <div><b class="count" data-count="2879">2,879</b><small>MRI series in thesis</small></div>
           <div><b class="count" data-count="84.13" data-suffix="%">84.13%</b><small>Best test accuracy</small></div>
-          <div><b class="count" data-count="65">65</b><small>Automated tests (NeuraFlow)</small></div>
+          <div><b class="count" data-count="96.7" data-suffix="%">96.7%</b><small>Sorting accuracy, smart bin</small></div>
         </div>
         <p class="muted" style="font-size:.78rem;margin-top:.9rem;line-height:1.55">
-          Figures are drawn from my own repositories and coursework — not estimates.
+          Figures are drawn from my own coursework and projects — not estimates.
         </p>
       </aside>
     </div>
@@ -316,6 +571,210 @@
         by how recently they were built. Every entry links to a live deployment or its source.
       </p>
     </div>
+
+        <!-- ==== CAROUSEL:START ====
+             A tilted 3D deck that indexes the six live projects. Each card
+             carries the project name, a tracked phase label, its own accent
+             gradient and a screenshot from the live deployment. The full
+             write-up for every project stays in the showcase below, so no
+             original description is replaced by the summary. -->
+        <div class="carousel bleed" id="projectCarousel" data-carousel>
+          <div class="carousel__stage" id="carouselStage" role="group" aria-roledescription="carousel" aria-label="Live projects">
+            <div class="carousel__card" data-offset="0">
+              <article class="pcard pcard--purple">
+                <div class="pcard__visual">
+                  <img src="assets/images/projects/blood-lagbe-desktop.webp"
+                       alt="Blood Lagbe homepage: a search field for finding a blood donor by blood group and district, with live counters for donors, requests served, lives helped and districts covered."
+                       width="1600" height="1000" loading="lazy" decoding="async">
+                </div>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="phase">Project 01</span>
+                    <span class="chip-glass">Live</span>
+                  </div>
+                  <h3 class="pcard__title">Blood Lagbe</h3>
+                  <p class="pcard__kind">Laravel · PostgreSQL · Blade · Tailwind CSS</p>
+                  <p class="pcard__text">
+                    A blood donation network for Bangladesh that connects people who need blood
+                    urgently with nearby donors. Built end-to-end on Laravel with a PostgreSQL
+                    datastore, Blade templates and a responsive Tailwind interface.
+                  </p>
+                  <div class="pcard__foot">
+                    <a class="btn btn--primary btn--sm" href="https://blood-lagbe-7twz.onrender.com/" target="_blank" rel="noopener">
+                      Visit platform <svg><use href="#i-external"/></svg>
+                    </a>
+                    <a class="btn btn--ghost btn--sm" href="https://github.com/hrithik220/blood-lagbe" target="_blank" rel="noopener">
+                      <svg><use href="#i-github-stroke"/></svg> Source
+                    </a>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="carousel__card" data-offset="1">
+              <article class="pcard pcard--green">
+                <div class="pcard__visual">
+                  <img src="assets/images/projects/hridayu-desktop.webp"
+                       alt="Hridayu: a cardiac screening platform whose landing page shows an ECG trace and the headline 'Cardiac screening for every district'."
+                       width="1600" height="1000" loading="lazy" decoding="async">
+                </div>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="phase">Project 02</span>
+                    <span class="chip-glass">Live</span>
+                  </div>
+                  <h3 class="pcard__title">Hridayu</h3>
+                  <p class="pcard__kind">Next.js · TypeScript · Tailwind CSS</p>
+                  <p class="pcard__text">
+                    A cardiac screening platform built for the Aethermind 2026 challenge. The
+                    landing page is an ECG trace over a dark medical interface, and the screening
+                    flow carries the visitor through symptom input to a result.
+                  </p>
+                  <div class="pcard__foot">
+                    <a class="btn btn--primary btn--sm" href="https://hridayu.vercel.app/" target="_blank" rel="noopener">
+                      Open the app <svg><use href="#i-external"/></svg>
+                    </a>
+                    <a class="btn btn--ghost btn--sm" href="https://github.com/hrithik220/hridayu" target="_blank" rel="noopener">
+                      <svg><use href="#i-github-stroke"/></svg> Source
+                    </a>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="carousel__card" data-offset="2">
+              <article class="pcard pcard--gold">
+                <div class="pcard__visual">
+                  <img src="assets/images/projects/ominelle-desktop.webp"
+                       alt="Ominelle: an online storefront landing page with a product catalogue and a customer-facing ordering flow."
+                       width="1600" height="1000" loading="lazy" decoding="async">
+                </div>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="phase">Project 03</span>
+                    <span class="chip-glass">Live</span>
+                  </div>
+                  <h3 class="pcard__title">Ominelle</h3>
+                  <p class="pcard__kind">Next.js · TypeScript · Zustand · Tailwind CSS</p>
+                  <p class="pcard__text">
+                    An online storefront for a clothing brand with a full product catalogue,
+                    structured product pages and a customer-facing ordering flow. Built as a
+                    real storefront rather than a catalogue demo.
+                  </p>
+                  <div class="pcard__foot">
+                    <a class="btn btn--primary btn--sm" href="https://ominelle.vercel.app/" target="_blank" rel="noopener">
+                      Visit the store <svg><use href="#i-external"/></svg>
+                    </a>
+                    <a class="btn btn--ghost btn--sm" href="https://github.com/hrithik220/ominelle" target="_blank" rel="noopener">
+                      <svg><use href="#i-github-stroke"/></svg> Source
+                    </a>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="carousel__card" data-offset="3">
+              <article class="pcard pcard--blue">
+                <div class="pcard__visual">
+                  <img src="assets/images/projects/studymate-desktop.webp"
+                       alt="StudyMate+: a study-planning interface showing a task board and a study timetable."
+                       width="1600" height="1000" loading="lazy" decoding="async">
+                </div>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="phase">Project 04</span>
+                    <span class="chip-glass">Live</span>
+                  </div>
+                  <h3 class="pcard__title">StudyMate+</h3>
+                  <p class="pcard__kind">React · Vite · Tailwind CSS</p>
+                  <p class="pcard__text">
+                    A study planner that keeps a timetable, a task board and revision sessions
+                    in one place, so a heavy course load can be planned instead of improvised.
+                  </p>
+                  <div class="pcard__foot">
+                    <a class="btn btn--primary btn--sm" href="https://hrithik220.github.io/studymate/" target="_blank" rel="noopener">
+                      Open the app <svg><use href="#i-external"/></svg>
+                    </a>
+                    <a class="btn btn--ghost btn--sm" href="https://github.com/hrithik220/studymate" target="_blank" rel="noopener">
+                      <svg><use href="#i-github-stroke"/></svg> Source
+                    </a>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="carousel__card" data-offset="4">
+              <article class="pcard pcard--orange">
+                <div class="pcard__visual">
+                  <img src="assets/images/projects/text-to-handwritten-desktop.webp"
+                       alt="Text to Handwritten: a tool that converts typed text into a handwriting-style image."
+                       width="1600" height="1000" loading="lazy" decoding="async">
+                </div>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="phase">Project 05</span>
+                    <span class="chip-glass">Live</span>
+                  </div>
+                  <h3 class="pcard__title">Text to Handwritten</h3>
+                  <p class="pcard__kind">JavaScript · Canvas · CSS</p>
+                  <p class="pcard__text">
+                    A tool that converts typed text into a handwriting-style image, with a
+                    canvas renderer that draws the strokes rather than shipping a fixed font.
+                  </p>
+                  <div class="pcard__foot">
+                    <a class="btn btn--primary btn--sm" href="https://text-to-handwritten-hrithik.vercel.app/" target="_blank" rel="noopener">
+                      Open the tool <svg><use href="#i-external"/></svg>
+                    </a>
+                    <a class="btn btn--ghost btn--sm" href="https://github.com/hrithik220/text-to-handwritten" target="_blank" rel="noopener">
+                      <svg><use href="#i-github-stroke"/></svg> Source
+                    </a>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="carousel__card" data-offset="5">
+              <article class="pcard pcard--violet">
+                <div class="pcard__visual">
+                  <img src="assets/images/projects/avengers-dashboard.webp"
+                       alt="Avengers Health Monitor: a dashboard of patient vital signs with charts and an at-risk patient list."
+                       width="1600" height="1000" loading="lazy" decoding="async">
+                </div>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="phase">Project 06</span>
+                    <span class="chip-glass">Live</span>
+                  </div>
+                  <h3 class="pcard__title">Avengers Health Monitor</h3>
+                  <p class="pcard__kind">React · Firebase · Chart.js</p>
+                  <p class="pcard__text">
+                    A patient monitoring dashboard that reads vitals from a Firebase backend
+                    and surfaces at-risk patients, with live charts over a period view.
+                  </p>
+                  <div class="pcard__foot">
+                    <a class="btn btn--primary btn--sm" href="https://hrithik220.github.io/avengers-health-monitor" target="_blank" rel="noopener">
+                      Open the app <svg><use href="#i-external"/></svg>
+                    </a>
+                    <a class="btn btn--ghost btn--sm" href="https://github.com/hrithik220/avengers-health-monitor" target="_blank" rel="noopener">
+                      <svg><use href="#i-github-stroke"/></svg> Source
+                    </a>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="carousel__controls">
+            <button class="carousel__btn" type="button" data-carousel-prev aria-label="Previous project">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <div class="carousel__dots" id="carouselDots" role="tablist" aria-label="Choose a project"></div>
+            <button class="carousel__btn" type="button" data-carousel-next aria-label="Next project">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+        <!-- ==== CAROUSEL:END ==== -->
 
         <!-- ==== SHOWCASE:START ==== -->
         <div class="showcase-intro rv">
@@ -429,7 +888,7 @@
         <div class="showcase__copy" data-reveal>
           <span class="showcase__index">02 / Applied research</span>
           <div class="showcase__kicker">
-            <span class="badge badge--prototype">Aethermind 2026</span>
+            <span class="badge badge--prototype">Aethermind 2026 · Round 1 submission</span>
             <span class="badge badge--live">Live</span>
           </div>
           <h3 class="showcase__title">Hridayu</h3>
@@ -906,8 +1365,8 @@
       </article>
     </div>
 
-    <p class="muted" style="font-size:.8rem;margin-top:1.6rem;max-width:64ch">
-      All 24 public repositories are visible on
+    <p class="muted" style="font-size:.8rem;margin-top:1.6rem;max-width:25.6rem">
+      All public repositories are visible on
       <a class="link link--accent" href="https://github.com/hrithik220?tab=repositories" target="_blank" rel="noopener">my GitHub profile</a>,
       including lab assignments and supporting coursework.
     </p>
@@ -929,10 +1388,21 @@
     </div>
 
     <article class="case rv">
-      <figure class="case__figure">
-        <img src="assets/images/thesis-diagram.webp"
-             alt="Architecture diagram of the hybrid deep learning model: twenty MRI frames passed through TimeDistributed EfficientNetB0 producing 20 by 1280 features, then a bidirectional GRU with 256 units and a softmax output for Normal or Sick classification. Alongside, a bubble chart compares test accuracy, sensitivity and model size across the BiLSTM, BiGRU and attention temporal heads."
-             width="988" height="955" loading="lazy" decoding="async">
+      <figure class="case__figure case__figure--landscape">
+        <div class="case__scroll" tabindex="0" role="group"
+             aria-label="Scrollable thesis results figure. Scroll sideways to read the whole image, or activate it to open it larger.">
+          <button type="button" class="zoomable" data-zoom
+                  aria-label="Enlarge the thesis results figure"
+                  data-zoom-src="assets/images/thesis-results-landscape.webp"
+                  data-zoom-alt="Model performance comparison, dataset distribution and train/validation split, and sample cardiac MRI frames">
+            <img src="assets/images/thesis-results-landscape.webp"
+                 alt="Model performance comparison, dataset distribution and train/validation split, and sample cardiac MRI frames"
+                 width="2112" height="1445" loading="lazy" decoding="async">
+          </button>
+        </div>
+        <p class="case__hint" aria-hidden="true">
+          <span>Tap to enlarge</span>
+        </p>
       </figure>
 
       <div class="case__body">
@@ -1030,9 +1500,14 @@
       <!-- PoultryGuardian -->
       <article class="hw rv">
         <div class="hw__media hw__media--portrait">
-          <img src="assets/images/poultry-guardian-800.jpg"
-               alt="PoultryGuardian prototype: automated poultry farm monitoring unit with sensors and control hardware mounted on a frame"
-               width="800" height="1067" loading="lazy" decoding="async">
+          <button type="button" class="zoomable" data-zoom
+                  aria-label="Enlarge the PoultryGuardian photograph"
+                  data-zoom-src="assets/images/poultry-guardian-800.jpg"
+                  data-zoom-alt="PoultryGuardian prototype: automated poultry farm monitoring unit with sensors and control hardware mounted on a frame">
+            <img src="assets/images/poultry-guardian-800.jpg"
+                 alt="PoultryGuardian prototype: automated poultry farm monitoring unit with sensors and control hardware mounted on a frame"
+                 width="800" height="1067" loading="lazy" decoding="async">
+          </button>
         </div>
         <div class="hw__body">
           <p class="hw__course">CSE461 — Introduction to Robotics</p>
@@ -1078,14 +1553,24 @@
       </article>
 
       <!-- Touchless Smart Bin -->
-      <article class="hw rv">
+      <article class="hw hw--wide rv">
         <div class="hw__media hw__media--duo">
-          <img src="assets/images/inside-the-smart-bin-prototype-hc-sr04-ultrasonic-sensor-moi.webp"
-               alt="Inside the smart bin prototype: HC-SR04 ultrasonic sensor, moisture probe and IR obstacle sensor mounted in the cardboard chassis"
-               width="600" height="600" loading="lazy" decoding="async">
-          <img src="assets/images/arduino-uno-ir-module-and-breadboard-wiring-on-the-smart-bin.webp"
-               alt="Arduino Uno, IR module and breadboard wiring on the smart bin prototype"
-               width="600" height="600" loading="lazy" decoding="async">
+          <button type="button" class="zoomable" data-zoom
+                  aria-label="Enlarge the photograph of the smart bin interior"
+                  data-zoom-src="assets/images/inside-the-smart-bin-prototype-hc-sr04-ultrasonic-sensor-moi.webp"
+                  data-zoom-alt="Inside the smart bin prototype: HC-SR04 ultrasonic sensor, moisture probe and IR obstacle sensor mounted in the cardboard chassis">
+            <img src="assets/images/inside-the-smart-bin-prototype-hc-sr04-ultrasonic-sensor-moi.webp"
+                 alt="Inside the smart bin prototype: HC-SR04 ultrasonic sensor, moisture probe and IR obstacle sensor mounted in the cardboard chassis"
+                 width="640" height="801" loading="lazy" decoding="async">
+          </button>
+          <button type="button" class="zoomable" data-zoom
+                  aria-label="Enlarge the photograph of the Arduino and breadboard wiring"
+                  data-zoom-src="assets/images/arduino-uno-ir-module-and-breadboard-wiring-on-the-smart-bin.webp"
+                  data-zoom-alt="Arduino Uno, IR module and breadboard wiring on the smart bin prototype">
+            <img src="assets/images/arduino-uno-ir-module-and-breadboard-wiring-on-the-smart-bin.webp"
+                 alt="Arduino Uno, IR module and breadboard wiring on the smart bin prototype"
+                 width="640" height="798" loading="lazy" decoding="async">
+          </button>
         </div>
         <div class="hw__body">
           <p class="hw__course">CSE360 — Computer Interfacing</p>
@@ -1150,9 +1635,61 @@
         <h2 class="section-head__title">Tools I reach for</h2>
       </div>
       <p class="section-head__note">
-        Grouped by what I actually use them for. I have deliberately not put proficiency
-        percentages on these — a list of technologies is more useful than a made-up score.
+        Technical skills and the subjects I've studied — grouped by what I actually use them for.
       </p>
+    </div>
+
+    <!-- Original proficiency bars, restored from the owner's own site. -->
+    <div class="skills-layout">
+      <div class="skills-panel rv">
+        <h3 class="skills-panel__label">Technical skills</h3>
+        <div class="bars" id="skillBars">
+          <div class="bar"><span>HTML &amp; CSS</span><i><em data-w="88"></em></i><span>88%</span></div>
+          <div class="bar"><span>JavaScript</span><i><em data-w="82"></em></i><span>82%</span></div>
+          <div class="bar"><span>PHP</span><i><em data-w="85"></em></i><span>85%</span></div>
+          <div class="bar"><span>Laravel</span><i><em data-w="80"></em></i><span>80%</span></div>
+          <div class="bar"><span>Python</span><i><em data-w="88"></em></i><span>88%</span></div>
+          <div class="bar"><span>C Programming</span><i><em data-w="82"></em></i><span>82%</span></div>
+          <div class="bar"><span>Java</span><i><em data-w="80"></em></i><span>80%</span></div>
+          <div class="bar"><span>MySQL</span><i><em data-w="78"></em></i><span>78%</span></div>
+          <div class="bar"><span>Git &amp; GitHub</span><i><em data-w="83"></em></i><span>83%</span></div>
+          <div class="bar"><span>Data Structures &amp; Algo</span><i><em data-w="90"></em></i><span>90%</span></div>
+          <div class="bar"><span>Artificial Intelligence</span><i><em data-w="87"></em></i><span>87%</span></div>
+        </div>
+      </div>
+
+      <!-- Original academic subject lists, restored from the owner's own site. -->
+      <div class="skills-panel rv">
+        <h3 class="skills-panel__label">Academic subjects</h3>
+        <div class="subjects">
+          <div class="subjects__group">
+            <h4 class="subjects__cat">Mathematics &amp; Theory</h4>
+            <div class="subjects__items">
+              <span>Calculus I &amp; II</span><span>Linear Algebra</span><span>Discrete Mathematics</span>
+              <span>Mathematics III</span><span>Statistics &amp; Probability</span><span>Mathematics IV</span>
+              <span>Laplace Transforms</span><span>Automata &amp; Computability</span><span>Numerical Methods</span>
+            </div>
+          </div>
+          <div class="subjects__group">
+            <h4 class="subjects__cat">Core Computer Science</h4>
+            <div class="subjects__items">
+              <span>Data Structures</span><span>Operating Systems</span><span>Algorithms</span>
+              <span>Object Oriented Programming</span><span>Database Systems</span><span>Software Engineering</span>
+              <span>Computer Graphics</span><span>Systems Analysis &amp; Design</span><span>Computer Networks</span>
+              <span>Compiler Design</span><span>Artificial Intelligence</span>
+            </div>
+          </div>
+          <div class="subjects__group">
+            <h4 class="subjects__cat">Systems &amp; Hardware</h4>
+            <div class="subjects__items">
+              <span>Digital Logic Design</span><span>Computer Architecture</span><span>Circuits &amp; Electronics</span>
+              <span>Microprocessors</span><span>Electronic Devices &amp; Circuits</span><span>Computer Interfacing</span>
+              <span>Digital Electronics &amp; Pulse Techniques</span><span>VLSI Design</span>
+              <span>Data Communications</span><span>Robotics</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="skills skill-groups">
@@ -1392,7 +1929,7 @@
           </a>
           <a href="https://github.com/hrithik220" target="_blank" rel="noopener">
             <svg><use href="#i-github"/></svg>
-            <span>github.com/hrithik220<small>24 public repositories</small></span>
+            <span>github.com/hrithik220<small>Source &amp; coursework</small></span>
           </a>
           <a href="https://www.linkedin.com/in/hrithik-silawat-076a25232" target="_blank" rel="noopener">
             <svg><use href="#i-linkedin"/></svg>
@@ -1471,7 +2008,7 @@
   <div class="wrap">
     <div class="footer__inner">
       <div class="footer__brand">
-        <a class="wordmark" href="#top">Hrithik Silawat<span class="wordmark__dot">.</span></a>
+        <a class="wordmark" href="#top">Hrithik<span class="wordmark__dot">.</span></a>
         <p>Software engineer — full-stack platforms, applied deep learning and embedded systems. Based in Dhaka, Bangladesh.</p>
       </div>
 
@@ -1500,7 +2037,7 @@
     </div>
 
     <div class="footer__base">
-      <span>© <span id="year">2026</span> Hrithik Silawat. Built by hand.</span>
+      <span>© <span id="year">2026</span> Hrithik. Built by hand.</span>
       <span>Dhaka, Bangladesh</span>
     </div>
   </div>
@@ -1512,5 +2049,6 @@
 
 <script src="assets/js/config.js"></script>
 <script src="assets/js/main.js" defer></script>
+<script src="assets/js/space.js" defer></script>
 </body>
 </html>

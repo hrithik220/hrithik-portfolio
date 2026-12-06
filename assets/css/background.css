@@ -1,183 +1,80 @@
 /* ==========================================================================
-   Ambient brand field — the site's premium background layer.
+   The background layer.
 
    Design intent
    -------------
-   A single fixed layer sits behind the entire document and carries three
-   very large, heavily-blurred colour forms in the brand palette (green,
-   yellow, orange). They drift slowly and independently, so the page picks
-   up a soft, living colour atmosphere that shifts as the visitor scrolls —
-   the quality Lay's uses to make a static page feel cinematic, translated
-   into a restrained engineering-portfolio register.
+   A calm, professional surface: a solid canvas, one very faint
+   monochrome dot grid for texture, and a single-hue vignette that adds
+   depth without competing with the content.
+
+   The previous version of this file carried three large, heavily-blurred
+   colour forms in a green / yellow / orange palette that drifted slowly
+   behind the document. They were removed: at the size they were painted
+   they read as a gaming landing page rather than an engineering
+   portfolio, they cost real paint time, and the colour shifted behind
+   body text, which is exactly where readability suffers.
+
+   What replaced them is deliberately quiet. The grid is static, 3% of
+   the ink colour, and fine enough to read as paper rather than as
+   pattern. The vignette is a single hue at under 6% opacity. Nothing
+   moves, so nothing is animating behind text on a phone.
 
    Performance contract
    --------------------
    - Pure CSS. No JavaScript, no scroll listener, no canvas, no WebGL.
-   - Only `transform` and `opacity` are animated, so the work stays on the
-     compositor and never triggers layout or paint.
-   - `filter: blur()` is applied to static, non-animated shapes, and the
-     radius shrinks on small screens where a large blur is the single most
-     expensive paint operation.
-   - The whole layer is `pointer-events: none` and sits at `z-index: 0`,
-     behind every piece of content, so it can never overlap or obscure
-     text, buttons or the project screenshots.
-   - The layer is paused when the tab is hidden, so a backgrounded tab costs
-     nothing.
-   - Under `prefers-reduced-motion` the forms stop moving but keep their
-     colour, so the page still looks composed rather than broken.
-   - On coarse pointers and narrow screens the layer is reduced to a single
-     static form, because a phone should not pay for desktop ambience.
-
-   Colour discipline
-   -----------------
-   The forms are large, very low opacity and very soft. The base canvas
-   stays the neutral `--canvas` colour, so text contrast and screenshot
-   legibility are unaffected — the colour reads as atmosphere around the
-   content, never behind it.
+   - No animation at all, so there is no compositing work and no
+     long-task risk behind the content.
+   - The layer is `pointer-events: none` and sits at `z-index: 0`, behind
+     every piece of content, so it can never overlap or obscure text,
+     buttons or the project screenshots.
    ========================================================================== */
 
-/* ---------- The layer ---------- */
+/* ---------- The layer ----------
+   A fixed, full-viewport dot grid. It is `pointer-events: none`, so it
+   can never intercept a click, and `contain: strict`, so it can never
+   create a scrollbar or affect layout. */
 .brand-field {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  /* The layer never intercepts a click, and never creates a scrollbar. */
   contain: strict;
+
+  /* A fine monochrome dot grid. At 3% opacity it reads as texture on
+     the paper, not as a pattern — the dots are 1px on a 28px pitch. */
+  background-image:
+    radial-gradient(circle at 1px 1px,
+      color-mix(in srgb, var(--ink) 3%, transparent) 1px,
+      transparent 0);
+  background-size: 28px 28px;
 }
 
-/* ---------- The drifting forms ---------- */
-.brand-field__form {
+/* ---------- The vignette ----------
+   One hue, one corner, under 6% opacity. It gives the page a sense of
+   depth — the way a sheet of paper catches light — without the coloured
+   blobs that used to live here. */
+.brand-field::before {
+  content: '';
   position: absolute;
-  border-radius: 50%;
-  /* The blur is static; only transform/opacity animate below.
-     `will-change` is deliberately NOT set here. Promoting a blurred
-     element to its own compositor layer forces the blur to be
-     re-rasterised as the animated opacity climbs from zero, which
-     measurably delays first paint. The browser still promotes the layer
-     on its own when the animation starts, so the drift stays on the
-     compositor without the up-front cost.
-
-     The radius is deliberately moderate. A wider blur looks marginally
-     softer but costs real paint time — the rasterised surface grows with
-     the radius, and the radial gradient underneath already fades to
-     transparent at 68%, so most of that extra blur is invisible. */
-  filter: blur(clamp(28px, 3.2vw, 52px));
-  opacity: 0;
-  transform: translate3d(0, 0, 0);
-  /* A soft radial falloff reads as a light source rather than a disc. */
-  background: radial-gradient(circle at 50% 50%,
-    var(--field-color) 0%,
-    color-mix(in srgb, var(--field-color) 55%, transparent) 38%,
-    transparent 68%);
+  inset: 0;
+  background: radial-gradient(
+    120% 90% at 50% 0%,
+    color-mix(in srgb, var(--accent) 4%, transparent) 0%,
+    transparent 58%);
+  pointer-events: none;
 }
-
-.brand-field__form--green {
-  --field-color: var(--accent);
-  width: 46rem; height: 46rem;
-  top: -14rem; left: -16rem;
-}
-.brand-field__form--sun {
-  --field-color: var(--sun);
-  width: 38rem; height: 38rem;
-  top: 22%; right: -18rem;
-}
-.brand-field__form--ember {
-  --field-color: var(--ember);
-  width: 34rem; height: 34rem;
-  bottom: -14rem; left: 24%;
-}
-
-/* ---------- Drift ----------
-   Each form runs its own slow cycle. The durations are long and coprime so
-   the composition never visibly repeats, and every keyframe changes only
-   `transform` and `opacity`. */
-@keyframes bf-drift-a {
-  0%   { transform: translate3d(0, 0, 0) scale(1); opacity: .5; }
-  33%  { transform: translate3d(6rem, 4rem, 0) scale(1.08); opacity: .62; }
-  66%  { transform: translate3d(-3rem, 9rem, 0) scale(.95); opacity: .42; }
-  100% { transform: translate3d(0, 0, 0) scale(1); opacity: .5; }
-}
-@keyframes bf-drift-b {
-  0%   { transform: translate3d(0, 0, 0) scale(1.04); opacity: .42; }
-  40%  { transform: translate3d(-7rem, 6rem, 0) scale(.94); opacity: .3; }
-  75%  { transform: translate3d(3rem, -4rem, 0) scale(1.1); opacity: .5; }
-  100% { transform: translate3d(0, 0, 0) scale(1.04); opacity: .42; }
-}
-@keyframes bf-drift-c {
-  0%   { transform: translate3d(0, 0, 0) scale(.97); opacity: .34; }
-  50%  { transform: translate3d(9rem, -6rem, 0) scale(1.09); opacity: .46; }
-  100% { transform: translate3d(0, 0, 0) scale(.97); opacity: .34; }
-}
-
-.brand-field__form--green { animation: bf-drift-a 34s ease-in-out infinite; }
-.brand-field__form--sun   { animation: bf-drift-b 46s ease-in-out infinite; }
-.brand-field__form--ember { animation: bf-drift-c 58s ease-in-out infinite; }
 
 /* ---------- Section colour continuity ----------
    Sections alternate between `--canvas` and `--canvas-alt`. The alt
-   sections sit on a slightly deeper neutral, so the brand forms read a
-   little more clearly there. The tint is applied to the section, not to
-   its content, so nothing about the text or images changes. */
+   sections sit on a slightly deeper neutral so the rhythm reads without
+   any colour tint at all. The tint is applied to the section, not to its
+   content, so nothing about the text or images changes. */
 .section--alt {
-  background:
-    radial-gradient(120rem 40rem at 12% 0%,
-      color-mix(in srgb, var(--accent) 7%, transparent), transparent 62%),
-    radial-gradient(100rem 34rem at 92% 100%,
-      color-mix(in srgb, var(--sun) 6%, transparent), transparent 60%),
-    var(--canvas-alt);
+  background: var(--canvas-alt);
 }
 
 /* ---------- Containment ----------
    Everything above the layer sits on its own stacking context so no
    section, card or image can be pushed behind the ambience. */
 body > * { position: relative; z-index: 1; }
-
-/* ---------- Paused while the tab is hidden ----------
-   Set by the visibilitychange handler in main.js. Pausing the animations
-   stops them being composited in a background tab, where nobody can see
-   them. The keyframes are not restarted, so the layer resumes exactly
-   where it left off. */
-.brand-field--paused .brand-field__form {
-  animation-play-state: paused;
-}
-
-/* ---------- Reduced motion ----------
-   The forms hold a static position and opacity. The page keeps its colour
-   atmosphere but nothing moves. */
-@media (prefers-reduced-motion: reduce) {
-  .brand-field__form {
-    animation: none !important;
-    will-change: auto;
-  }
-  .brand-field__form--green { opacity: .5; }
-  .brand-field__form--sun   { opacity: .4; }
-  .brand-field__form--ember { opacity: .32; }
-}
-
-/* ---------- Low-power and small screens ----------
-   A single static form costs almost nothing and keeps the brand present
-   without the motion cost. The blur radius drops too — it is the most
-   expensive part of the effect. */
-@media (max-width: 760px) {
-  .brand-field__form {
-    filter: blur(clamp(30px, 9vw, 48px));
-    animation-duration: 60s;
-  }
-  .brand-field__form--sun,
-  .brand-field__form--ember { display: none; }
-  .brand-field__form--green {
-    width: 30rem; height: 30rem;
-    top: -10rem; left: -12rem;
-  }
-}
-
-@media (hover: none) and (pointer: coarse) {
-  .brand-field__form {
-    filter: blur(clamp(30px, 9vw, 52px));
-    animation-duration: 70s;
-  }
-  .brand-field__form--sun,
-  .brand-field__form--ember { display: none; }
-}

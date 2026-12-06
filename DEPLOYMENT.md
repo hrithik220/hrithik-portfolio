@@ -83,9 +83,15 @@ git push origin main
 | `assets/css/styles.css` | Design system: tokens, layout, components, motion, responsive rules |
 | `assets/css/showcase.css` | Product-showcase system: browser frames, phone mockups, layered compositions |
 | `assets/css/editorial.css` | Editorial layouts: hero proof band, about, skills index, contact panel |
-| `assets/css/background.css` | Ambient brand field: drifting green/gold/orange light behind the content |
+| `assets/css/background.css` | The ambience layer: a faint monochrome dot grid and a single-hue vignette |
+| `assets/css/space.css` | The cinematic space layer: the starfield canvas, the halo wash, the glass surfaces |
+| `assets/css/space-components.css` | Space-layer components: the proof band, the phase markers, the floating chips |
+| `assets/css/carousel.css` | The project carousel: the card frame, the accent gradients, the browser chrome |
+| `assets/css/all.css` | The generated bundle the page loads — rebuilt with `npm run build:css` |
 | `assets/js/main.js` | Theme, navigation, scrollspy, motion engine, contact form |
+| `assets/js/space.js` | The starfield and halo renderer: one requestAnimationFrame loop, transform and opacity only |
 | `assets/js/config.js` | Runtime config — the Web3Forms relay key |
+| `assets/fonts/` | The four self-hosted WOFF2 files — Inter, JetBrains Mono, Newsreader, Newsreader italic |
 | `assets/images/` | Optimised project, lab and profile imagery |
 | `assets/images/projects/` | 16 genuine screenshots captured from the live project deployments |
 | `Hrithik-Dev-CV.pdf` | Résumé |
@@ -93,6 +99,37 @@ git push origin main
 
 No build command, no framework, no runtime dependencies. `.dev-tools/` holds the local
 verification scripts and is not part of the deployed site.
+
+
+---
+
+## The Content-Security-Policy
+
+`vercel.json` sends a Content-Security-Policy. It is deliberately narrow:
+
+| Directive | Allowed | Why |
+|---|---|---|
+| `default-src` | `'self'` | Nothing third-party by default |
+| `script-src` | `'self'`, `'unsafe-inline'` | The inline theme/lite-mode snippet |
+| `frame-src` | `'self'` | No frames are embedded |
+| `img-src` | `'self'`, `data:` | The site's own images and inline SVG data URIs |
+| `media-src` | `'self'` | No media is streamed |
+| `connect-src` | `'self'`, `api.web3forms.com` | The contact form posts there |
+| `form-action` | `'self'`, `api.web3forms.com` | The contact form |
+| `object-src` | `'none'` | — |
+| `base-uri` / `frame-ancestors` | `'self'` | — |
+
+The policy is closed to everything except this origin and the Web3Forms endpoint the
+contact form posts to. There is no third-party script, no font CDN and no embed.
+
+The fonts are self-hosted, so `font-src` only needs `'self'` and `data:`. The
+`'unsafe-inline'` in `script-src` is there for one inline snippet in `index.html` that
+reads the saved theme before first paint; without it the page flashes the wrong theme
+on load.
+
+If you ever add a feature that needs a third-party origin, add that origin to the
+relevant directive here as well as in `vercel.json` — the browser will block it
+otherwise, and the failure will look like a silent bug rather than a CSP error.
 
 ---
 
@@ -122,10 +159,14 @@ node .dev-tools/verify-responsive.js  https://<your-deployment-url>/
 node .dev-tools/verify-behaviour.js   https://<your-deployment-url>/
 node .dev-tools/verify-content.js     https://<your-deployment-url>/
 node .dev-tools/verify-html.js        https://<your-deployment-url>/
+node .dev-tools/verify-regressions.js https://<your-deployment-url>/
+node .dev-tools/verify-fonts.js       https://<your-deployment-url>/
+node .dev-tools/verify-images.js      https://<your-deployment-url>/
+node .dev-tools/verify-palette.js     https://<your-deployment-url>/
 node .dev-tools/verify-performance.js https://<your-deployment-url>/
 ```
 
-Or, against the local server, `npm run verify` runs all five suites in sequence.
+Or, against the local server, `npm run verify` runs all nine suites in sequence.
 
 The responsive suite checks all eight target widths (1920 → 360) for horizontal
 overflow, broken images, overlapping text and undersized tap targets. The behaviour
@@ -133,5 +174,15 @@ suite covers the theme toggle, mobile drawer, scrollspy, motion engine, contact-
 submission path, accessibility basics and reduced-motion handling. The content suite
 confirms every project and asset is present and that no console or network errors
 occur. The HTML suite checks document structure, metadata, heading order, landmark
-and label coverage. The performance suite measures LCP, CLS, scroll frame rate and
-total page weight against the Core Web Vitals targets.
+and label coverage. The regression suite holds the three permanent checks: the absence
+of music and of any YouTube request, the contact panel's column widths, and font-swap
+stability. The font suite confirms the self-hosted faces load, that the metric-matched
+fallbacks cause no reflow, and that the page is readable without JavaScript. The image
+suite checks that no photograph is cropped, that the proficiency rows and academic
+subjects are separate elements with visible spacing, that the capitals share one cap
+height, and that the lightbox opens and closes. The palette suite walks every visible
+text node in both themes and asserts WCAG AA contrast, then confirms the palette is
+still one neutral scale plus a single accent with no multi-hue gradient and no old
+green, gold, orange or purple value anywhere in the stylesheets. The performance suite
+measures LCP, CLS, scroll frame rate and total page weight against the Core Web Vitals
+targets.

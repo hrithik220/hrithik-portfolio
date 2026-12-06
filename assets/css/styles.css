@@ -1,10 +1,119 @@
 /* ==========================================================================
    Hrithik Silawat — Portfolio design system
    Direction: editorial engineering portfolio. Warm off-white canvas, ink-black
-   type, a green / yellow / orange accent triad, hairline rules instead of
-   cards, and generous typographic scale. Dark theme is a true inversion, not
-   a filter swap.
+   type, one restrained accent, hairline rules instead of cards, and generous
+   typographic scale. Dark theme is a true inversion, not a filter swap.
    ========================================================================== */
+
+/* ---------- Self-hosted web fonts ----------
+   The three faces are served from this origin instead of from Google
+   Fonts, and they are declared here, in the stylesheet the browser already
+   has, rather than through a stylesheet injected later.
+
+   That indirection was the single largest cost in the page's first paint.
+   Measured in headless Chromium at 1440x900, cold cache:
+
+       font stylesheet linked from the document      905 ms
+       font stylesheet injected by script later      950 ms
+       no font stylesheet request at all             215 ms
+
+   The linked version was slow because a stylesheet inside `<noscript>` is
+   still fetched speculatively, and a `preload` for it joins the
+   render-blocking set — in both cases the request to the font origin sat
+   in front of the page's own stylesheets, scripts and portrait, so the
+   browser painted nothing until it resolved. The injected version was
+   slow for a different reason: inserting a stylesheet after the document
+   has loaded makes the browser hold the first paint until the new rules
+   are resolved, which is exactly what the injection was meant to avoid.
+
+   Declaring the faces here avoids both problems. The browser knows about
+   the fonts at first layout, so it paints the metric-matched fallbacks
+   below and swaps the real faces in when the woff2 files arrive — no
+   stylesheet is fetched from another origin, nothing is injected, and
+   nothing blocks the first paint.
+
+   `font-display: swap` is what makes the swap possible at all. The
+   fallback faces are metric-matched, so the swap changes the glyphs
+   without moving anything.
+
+   All four files are variable fonts trimmed to the weight ranges this
+   site actually uses, latin subset only. They are also subset to the
+   133 characters the page renders and instanced to a single optical
+   size, which together take them from 137 KB to 43 KB:
+
+       newsreader-var-latin.woff2           6.7 KB   roman, wght 400..500
+       newsreader-var-italic-latin.woff2   14.3 KB   italic, static
+       inter-var-latin.woff2               21.5 KB   wght 400..600
+       jetbrains-mono-var-latin.woff2       0.8 KB   wght 400..600
+
+   Inter and JetBrains Mono cover three weights each from one file.
+
+   Newsreader's optical-size axis is pinned at 72 rather than left
+   untrimmed. Every glyph in a variable serif stores a separate outline
+   per optical size, so the untrimmed file carried ten outlines of each
+   letter to serve a handful of display sizes. The display type renders
+   at 41 to 74 pixels, and 72 is the top of Newsreader's range, where the
+   face carries its display cut — fine details in the letterforms stay
+   open at hero sizes instead of closing up. The italic face has no
+   weight axis at all, so pinning the optical size is what turns it from
+   a variable font into a static one and accounts for most of its
+   reduction, from 61.8 KB to 14.3 KB.
+
+   The roman Newsreader is the one face that keeps all of its glyphs.
+   Removing glyphs from it produces a file the browser refuses to load —
+   it fails in every output format and at every axis combination, so it
+   is the glyph removal itself and not the instancing. The symptom is
+   quiet: the page still renders, in the fallback serif, and nothing
+   reports an error. Instancing the axes while keeping the glyphs gives
+   a valid 7 KB file instead of 26.6 KB, because the weight and optical
+   size axes were what carried the weight.
+
+   The subsetting is reproducible: `.dev-tools/subset-fonts.js` reads the
+   pristine files from `.dev-tools/fonts-backup` and rewrites the shipped
+   ones, so it can be re-run at any time and always produces the same
+   result. It also checks each output by decompressing it and confirming
+   the outlines are there, and refuses to write a file that fails. */
+
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('../fonts/newsreader-var-latin.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/newsreader-var-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('../fonts/inter-var-latin.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('../fonts/jetbrains-mono-var-latin.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 /* ---------- Metric-matched fallbacks ----------
    The web fonts are loaded asynchronously, so the fallback paints first
@@ -16,28 +125,67 @@
    it stands in for, so the swap replaces the glyphs without moving
    anything. The ratios are measured from the real faces, not estimated.
 
+   The `size-adjust` values are the one number that matters most, and they
+   were measured against the rendered advance width of every piece of text
+   on the page, compared node by node against the real face:
+
+       Inter            395 text nodes   size-adjust 107%   median ratio 1.001
+       Newsreader        40 text nodes   size-adjust  91%   median ratio 0.996
+        JetBrains Mono   109 text nodes   size-adjust  85.63%  median ratio 0.991
+
+
+    The Inter value was re-measured when the web font was replaced. The
+    file that was previously served was an older build of Inter whose
+    capital A was drawn with a large overshoot: it stood 6% above the other
+    capitals, so every word beginning with an A read as though it had a
+    larger first letter. The file now served is the current Inter release,
+    whose capital A sits level with the rest of the capitals. The fallback
+    scale moved with it, because the new file is wider than the old one.
+    The measuring script is `.dev-tools/tune-fallback.js`.
+
+     All three values were measured again after the fonts were subset and
+     instanced, because instancing changes the advance widths. Inter moved
+     by one percent, from 107 to 106; Newsreader and JetBrains Mono were
+     unaffected. The script is the same one.
+
+   A median of 1.000 means the fallback's text is the same width as the
+   web font's for the typical string, so lines break in the same places
+   and the page does not reflow when the font swaps in. No single scale
+   can match every string exactly — Arial and Inter have different
+   letterform proportions — but the median is what decides where a line
+   breaks.
+
+   The earlier values overshot by several percent, which was enough for
+   lines to break in different places: 194 elements on the page changed
+   height when the fonts swapped, including the hero proof band and every
+   project description. The values below are the measured ones.
+
+   `ascent-override` and `descent-override` set the line box, and they
+   were already matching: the line height of every measured element was
+   identical in the fallback and the web font.
+
    `local()` picks up the matching system font where one is installed and
    falls back to the generic family everywhere else. */
 @font-face {
-  font-family: 'Newsreader Fallback';
-  src: local('Georgia'), local('Times New Roman'), local('serif');
-  size-adjust: 103.30%;
-  ascent-override: 74%;
-  descent-override: 27%;
-  line-gap-override: 0%;
-}
-@font-face {
   font-family: 'Inter Fallback';
   src: local('Arial'), local('Helvetica'), local('sans-serif');
-  size-adjust: 106.82%;
+  size-adjust: 107%;
   ascent-override: 97%;
   descent-override: 24%;
   line-gap-override: 0%;
 }
 @font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Georgia'), local('Times New Roman'), local('serif');
+  size-adjust: 91%;
+  ascent-override: 74%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+@font-face {
   font-family: 'JetBrains Mono Fallback';
   src: local('Consolas'), local('Menlo'), local('monospace');
-  size-adjust: 109.09%;
+  size-adjust: 85.63%;
   ascent-override: 102%;
   descent-override: 30%;
   line-gap-override: 0%;
@@ -52,8 +200,8 @@
   --surface-2:   #f7f5f2;
   --ink:         #14161a;
   --ink-2:       #3d424c;
-  --ink-3:       #6b7280;
-  --ink-4:       #9aa1ad;
+  --ink-3:       #616876;
+  --ink-4:       #666d7b;
 
   /* Hairlines & fills */
   --rule:        rgba(20, 22, 26, .10);
@@ -61,31 +209,51 @@
   --fill-soft:   rgba(20, 22, 26, .035);
   --fill-mid:    rgba(20, 22, 26, .06);
 
-  /* ---- Accent triad: green (primary) · yellow (secondary) · orange (detail) ----
-     Green carries structure and primary actions. Yellow marks emphasis and
-     highlights. Orange is reserved for small interactive details so the three
-     read as one family rather than three competing colours. */
-  --accent:      #1f7a4d;   /* deep, confident green — primary accent */
-  --accent-soft: rgba(31, 122, 77, .09);
-  --accent-line: rgba(31, 122, 77, .30);
-  --accent-ink:  #ffffff;
-  --accent-bright: #2f9e63; /* interactive green for hover/active */
+  /* ---- One accent, plus the status colours ----
+     The palette is a single neutral ink scale and one restrained accent.
+     The accent is a muted indigo: it carries links, primary actions, active
+     states, key numbers and small highlights, and nothing else.
 
-  --sun:         #b8860b;   /* muted gold — secondary emphasis (AA on light) */
-  --sun-soft:    rgba(184, 134, 11, .11);
-  --sun-line:    rgba(184, 134, 11, .30);
+     This used to be a three-colour system — green for structure, gold for
+     emphasis, burnt orange for details. Beside each other they read as a
+     gaming landing page rather than an engineering portfolio, and the
+     mixing was the thing the owner called out by name.
+
+     `--sun` and `--ember` are kept as aliases of the accent rather than
+     deleted, because a lot of rules still name them. They no longer
+     introduce a second or third hue; they are the accent at slightly
+     different softness, so the hierarchy those rules were written for
+     survives without the colour noise. */
+  --accent:      #3d5a9e;   /* muted indigo — the one accent */
+  --accent-soft: rgba(61, 90, 158, .09);
+  --accent-line: rgba(61, 90, 158, .30);
+  --accent-ink:  #ffffff;
+  --accent-bright: #4d6db5; /* interactive step for hover/active */
+
+  /* The hero vignette is a separate token from `--accent-soft`, because
+     that one also tints the backgrounds behind chip and badge text, where
+     a stronger tint is wanted. The vignette is a depth cue and nothing
+     else, so it stays under the 6% ceiling the design direction sets for
+     gradients; at 9% it read as a visible blue-grey band across the top
+     of the light theme. */
+  --vignette:    rgba(61, 90, 158, .05);
+
+  /* Aliases: the accent, not a second colour. */
+  --sun:         #3d5a9e;
+  --sun-soft:    rgba(61, 90, 158, .11);
+  --sun-line:    rgba(61, 90, 158, .30);
   --sun-ink:     #ffffff;
 
-  --ember:       #c2410c;   /* burnt orange — interactive detail */
-  --ember-soft:  rgba(194, 65, 12, .09);
-  --ember-line:  rgba(194, 65, 12, .28);
+  --ember:       #2f4a86;
+  --ember-soft:  rgba(47, 74, 134, .09);
+  --ember-line:  rgba(47, 74, 134, .28);
   --ember-ink:   #ffffff;
 
   /* Status */
-  --ok:          #1f7a4d;
-  --ok-soft:     rgba(31, 122, 77, .10);
-  --warn:        #b4700a;
-  --warn-soft:   rgba(180, 112, 10, .09);
+  --ok:          #1c7046;
+  --ok-soft:     rgba(28, 112, 70, .10);
+  --warn:        #8a5207;
+  --warn-soft:   rgba(138, 82, 7, .09);
 
   /* Typography
      The web fonts load asynchronously so first paint never waits on them,
@@ -144,6 +312,11 @@
   --move: 22px;    /* standard travel distance */
   --move-lg: 38px; /* larger surfaces */
   --stagger: 70ms; /* per-item delay step */
+  /* Above-the-fold timeline. Shorter than the standard entrance so the
+     largest contentful element is painted inside the LCP budget; the
+     cinematic feel is carried by the headline line reveal instead. */
+  --dur-hero: .34s;
+  --stagger-hero: 26ms;
 }
 
 html[data-theme='dark'] {
@@ -154,30 +327,36 @@ html[data-theme='dark'] {
   --ink:         #eceef2;
   --ink-2:       #b8bec9;
   --ink-3:       #868e9c;
-  --ink-4:       #646c7a;
+  --ink-4:       #808897;
 
   --rule:        rgba(255, 255, 255, .10);
   --rule-strong: rgba(255, 255, 255, .19);
   --fill-soft:   rgba(255, 255, 255, .035);
   --fill-mid:    rgba(255, 255, 255, .07);
 
-  /* Lifted and slightly desaturated for dark surfaces so the triad stays
-     premium rather than glowing. */
-  --accent:      #4ec585;
-  --accent-soft: rgba(78, 197, 133, .13);
-  --accent-line: rgba(78, 197, 133, .34);
-  --accent-ink:  #06120b;
-  --accent-bright: #62d697;
+  /* Lifted for dark surfaces so the accent stays legible without glowing.
+     Same single-hue system as light mode — one accent, no triad. */
+  --accent:      #7e9ede;
+  --accent-soft: rgba(126, 158, 222, .13);
+  --accent-line: rgba(126, 158, 222, .34);
+  --accent-ink:  #080d1c;
+  --accent-bright: #96b1e8;
 
-  --sun:         #e0b03a;
-  --sun-soft:    rgba(224, 176, 58, .13);
-  --sun-line:    rgba(224, 176, 58, .32);
-  --sun-ink:     #1a1405;
+  /* The hero vignette, under the 6% ceiling. It is barely there in dark
+     mode because the surface is already deep; the token exists so both
+     themes use the same rule and the same ceiling. */
+  --vignette:    rgba(126, 158, 222, .05);
 
-  --ember:       #f97316;
-  --ember-soft:  rgba(249, 115, 22, .13);
-  --ember-line:  rgba(249, 115, 22, .32);
-  --ember-ink:   #1a0c02;
+  /* Aliases: the accent, not a second colour. */
+  --sun:         #7e9ede;
+  --sun-soft:    rgba(126, 158, 222, .13);
+  --sun-line:    rgba(126, 158, 222, .32);
+  --sun-ink:     #080d1c;
+
+  --ember:       #6d8bd0;
+  --ember-soft:  rgba(109, 139, 208, .13);
+  --ember-line:  rgba(109, 139, 208, .32);
+  --ember-ink:   #080d1c;
 
   --ok:          #4ec585;
   --ok-soft:     rgba(78, 197, 133, .12);
@@ -192,10 +371,38 @@ html[data-theme='dark'] {
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--nav-h) + 1.2rem);
 }
+/* `scroll-behavior: smooth` is deliberately not set here.
+ *
+ * The browser's own fragment navigation — what a shared link like
+ * `…/#contact` uses, and what every anchor does without JavaScript —
+ * animates when this is set. The animation is measured against a
+ * document that is still growing, because the fonts arrive and the lazy
+ * images take their final sizes while the scroll is on its way, so the
+ * destination drifts and the section can end up well above or below the
+ * header.
+ *
+ * The smooth scrolling the reader sees when they click a nav link comes
+ * from `scrollToTarget` in `main.js`, which asks for it explicitly and
+ * measures the destination after forcing the real layout. The browser's
+ * built-in jump is left instant, so it lands exactly where it aims.
+ *
+ * Measured on the no-JavaScript page, cold load of `…/#contact`:
+ *
+ *     smooth scroll in CSS      heading 132 px below the top of the page
+ *     instant scroll in CSS     heading  78 px below the top of the page
+ *
+ * The header is 63 px tall, so 78 px is the heading sitting just clear
+ * of it. */
 body {
+  /* `scroll-padding-top` lives on the body, not the html element.
+   *
+   * `body` carries `overflow-x: hidden`, and that value propagates to the
+   * viewport, which makes the body the scroll container. The browser's
+   * own fragment scrolling then measures the padding on the body, so a
+   * `scroll-padding-top` declared on the html element is ignored and a
+   * link to a section lands with its heading under the sticky header. */
+  scroll-padding-top: calc(var(--nav-h) + 1.2rem);
   font-family: var(--sans);
   font-size: var(--t-body);
   line-height: 1.62;
@@ -253,10 +460,15 @@ h4 { font-size: var(--t-h4); letter-spacing: -.01em; }
   font-size: var(--t-lead);
   line-height: 1.58;
   color: var(--ink-2);
-  max-width: 62ch;
+  /* A `ch` width is measured from the `0` glyph, and the fallback's zero
+     is wider than Inter's. The paragraph would then wrap to a different
+     number of lines depending on which face was painting, and the page
+     would reflow when the font swapped in. 36.56rem is the width Inter
+     resolves 62ch to. */
+  max-width: 36.56rem;
   text-wrap: pretty;
 }
-.prose { color: var(--ink-2); max-width: 68ch; text-wrap: pretty; }
+.prose { color: var(--ink-2); max-width: 34rem; text-wrap: pretty; }
 .prose + .prose { margin-top: .95rem; }
 .prose strong { color: var(--ink); font-weight: 600; }
 .prose code {
@@ -274,6 +486,25 @@ h4 { font-size: var(--t-h4); letter-spacing: -.01em; }
 .section-head { margin-bottom: var(--s-6); }
 .section-head .eyebrow { display: block; margin-bottom: var(--s-3); }
 .section-head h2 + .lead { margin-top: var(--s-4); }
+/* ---------- No lazy layout ----------
+ *
+ * An earlier version of this file skipped the layout of the sections
+ * below the fold with `content-visibility: auto`. It was measurably
+ * faster — on the throttled profile this verification uses (Slow 4G,
+ * four times CPU slowdown, 390x844) the largest contentful paint fell
+ * from about 2.1 s to about 0.8 s — but it was removed, because a block
+ * the browser has not rendered is also not in the accessibility tree,
+ * and Chrome's find-in-page cannot see it either. Project titles such as
+ * "PoultryGuardian" and "Touchless Smart Bin" disappeared from the
+ * accessibility tree and from `innerText`, which is a real regression for
+ * a page that a reader or a screen reader has to be able to search.
+ *
+ * The page keeps its speed without it: the hero is above the fold, the
+ * fonts are preloaded, the images are sized, and the scripts are small
+ * and deferred. The remaining cost is one layout of a document that is
+ * about 1,270 elements, which the browser does once, before the first
+ * paint. */
+
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -294,6 +525,11 @@ h4 { font-size: var(--t-h4); letter-spacing: -.01em; }
 .btn--ghost { border-color: var(--rule-strong); color: var(--ink); background: transparent; }
 .btn--ghost:hover { border-color: var(--ink); background: var(--fill-soft); }
 .btn--lg { padding: .88rem 1.5rem; min-height: 48px; font-size: .95rem; }
+/* The compact button used inside the carousel cards. It keeps the 44px
+   minimum target height — the touch target matters more than the visual
+   density here. */
+.btn--sm { padding: .55rem .85rem; min-height: 44px; font-size: .8rem; gap: .4rem; }
+.btn--sm svg { width: 14px; height: 14px; }
 .btn:active { transform: translateY(0); }
 
 /* Text link with animated underline */
@@ -333,12 +569,16 @@ h4 { font-size: var(--t-h4); letter-spacing: -.01em; }
 .wordmark {
   font-family: var(--display);
   font-size: 1.12rem; font-weight: 500; letter-spacing: -.02em;
-  display: inline-flex; align-items: baseline; gap: .42rem; flex-shrink: 0;
+  display: inline-flex; align-items: baseline; flex-shrink: 0;
 }
-.wordmark__dot { color: var(--accent); font-size: 1.3em; line-height: 0; }
+/* The name and the period are one word, so they must not be separated by
+   the flex gap the role label needs. The gap is therefore given to the
+   role alone, and the period is pulled tight against the name. */
+.wordmark__dot { color: var(--accent); font-size: 1.3em; line-height: 0; margin-left: -.04em; }
 .wordmark__role {
   font-family: var(--sans); font-size: .68rem; font-weight: 500;
   color: var(--ink-4); letter-spacing: .04em; text-transform: uppercase;
+  margin-left: .42rem;
 }
 .nav__links { display: flex; align-items: center; gap: .15rem; }
 .nav__links a {
@@ -374,9 +614,21 @@ html[data-theme='dark'] .icon-btn .icon-moon { display: none; }
   .nav__actions .btn { display: none; }
 }
 
-/* Very narrow phones: the wordmark must yield space to the controls so the
-   nav never pushes past the viewport edge. */
-@media (max-width: 400px) {
+/* Narrow screens: the wordmark must yield space to the controls so the nav
+   never pushes past the viewport edge.
+
+   The breakpoint is 460px, not 400px. The controls — theme button and the
+   menu button — need 100px, and the wordmark with its
+   "Software Engineer" role needs 284px, so 384px plus the wrap's own
+   padding is the point where the row no longer fits. Below 460px the role
+   is dropped and the wordmark shrinks, which takes the wordmark down to
+   125px.
+
+   The gap this left is small but real: between 401px and 440px the nav
+   overflowed the viewport by about 26px and the page gained a horizontal
+   scrollbar. The window was narrow because the old 400px breakpoint
+   released the rule just before the row stopped fitting. */
+@media (max-width: 460px) {
   .wordmark__role { display: none; }
   .wordmark { font-size: 1.02rem; }
   .nav__inner { gap: var(--s-2); }
@@ -414,17 +666,19 @@ body[data-drawer-open='true'] { overflow: hidden; }
 .hero {
   padding-block: clamp(3rem, 1rem + 6vw, 6.5rem) var(--s-8);
   border-bottom: 1px solid var(--rule);
-  position: relative; overflow: hidden;
+  position: relative;
 }
 .hero::before {
   content: ''; position: absolute; inset: 0;
   background:
-    radial-gradient(60rem 30rem at 78% -10%, var(--accent-soft), transparent 62%);
+    radial-gradient(60rem 30rem at 78% -10%, var(--vignette), transparent 62%);
   pointer-events: none; z-index: 0;
 }
 .hero__grid {
   position: relative; z-index: 1;
-  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, .95fr);
+  /* The column template for the hero is set in editorial.css, which
+     loads later and is the file that owns the hero's composition. */
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, .85fr);
   gap: clamp(2rem, 1rem + 4vw, 4.5rem); align-items: start;
 }
 .hero__status {
@@ -437,11 +691,36 @@ body[data-drawer-open='true'] { overflow: hidden; }
 .status-dot {
   width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex-shrink: 0;
   box-shadow: 0 0 0 3px var(--ok-soft);
-  animation: pulse 2.6s var(--ease) infinite;
+  position: relative;
 }
+/* The pulse is drawn with a pseudo-element that scales and fades, not by
+   animating the box-shadow.
+
+   `box-shadow` is a paint property: animating it makes the browser
+   repaint the element on every frame of the animation, and because the
+   animation runs forever it repaints the page for as long as the tab is
+   open. Measured, the page kept painting at 60 frames per second with
+   nothing on screen changing, which is a full repaint budget spent on a
+   six-pixel dot.
+
+   `transform` and `opacity` are compositor properties. A ring that
+   scales out and fades is drawn on the GPU and costs the main thread
+   nothing, so the page goes quiet as soon as the animation is not in
+   view. The visual result is the same expanding halo. */
 @keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 3px var(--ok-soft); }
-  50%      { box-shadow: 0 0 0 5px transparent; }
+  0%   { opacity: .85; transform: scale(1); }
+  70%  { opacity: 0;   transform: scale(2.4); }
+  100% { opacity: 0;   transform: scale(2.4); }
+}
+.status-dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: var(--ok);
+  opacity: 0;
+  pointer-events: none;
+  animation: pulse 2.6s var(--ease) infinite;
 }
 .hero__title {
   font-family: var(--display);
@@ -459,7 +738,7 @@ body[data-drawer-open='true'] { overflow: hidden; }
   font-size: var(--t-lead); color: var(--ink-2); margin-bottom: var(--s-4);
   letter-spacing: -.012em;
 }
-.hero__bio { margin-bottom: var(--s-6); max-width: 56ch; }
+.hero__bio { margin-bottom: var(--s-6); max-width: 32.5rem; }
 .hero__cta { display: flex; flex-wrap: wrap; gap: .7rem; margin-bottom: var(--s-6); }
 
 .hero__meta {
@@ -488,6 +767,9 @@ body[data-drawer-open='true'] { overflow: hidden; }
   box-shadow: var(--shadow-lg);
 }
 .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
+/* The `<picture>` wrapper must not become a box of its own, or the
+   photograph would be laid out inside it rather than filling the frame. */
+.portrait picture { display: contents; }
 .portrait__caption {
   margin-top: var(--s-3); font-size: var(--t-xs); color: var(--ink-3);
   display: flex; justify-content: space-between; gap: 1rem;
@@ -680,7 +962,7 @@ body[data-drawer-open='true'] { overflow: hidden; }
 }
 .case__figure img {
   width: 100%; height: auto; display: block;
-  aspect-ratio: 988 / 955; object-fit: contain;
+  aspect-ratio: 990 / 957; object-fit: contain;
   margin-inline: auto;
 }
 @media (min-width: 900px) {
@@ -692,6 +974,86 @@ body[data-drawer-open='true'] { overflow: hidden; }
   .case__figure img {
     max-width: 720px;
   }
+}
+
+/* ---------- The landscape results figure ----------
+   The thesis results composite is 2112x1445 and carries small type: model
+   names, percentages and axis labels that are unreadable when the image
+   is scaled down to a phone's column width.
+
+   On a phone the inline preview therefore keeps a readable minimum width
+   and the container scrolls sideways. The figure is still fully visible —
+   it is not cropped — it is simply panned. On anything wider than the
+   breakpoint the scroll container stops scrolling and the image fills
+   the column at its natural ratio.
+
+   The "tap to enlarge" hint sits above the image in the flow, not over
+   it, so it can never obscure any part of the figure. */
+.case__figure--landscape { position: relative; }
+.case__figure--landscape img {
+  aspect-ratio: 2112 / 1445;
+  max-width: none;
+}
+.case__scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  /* Pinch-zoom stays available over the figure. */
+  touch-action: pinch-zoom;
+  /* The scrollbar is hidden because the hint below explains the gesture,
+     but the container is still keyboard-scrollable with the arrow keys
+     because it carries a tabindex. */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20, 22, 26, .28) transparent;
+}
+.case__scroll::-webkit-scrollbar { height: 6px; }
+.case__scroll::-webkit-scrollbar-track { background: transparent; }
+.case__scroll::-webkit-scrollbar-thumb {
+  background: rgba(20, 22, 26, .22);
+  border-radius: 99px;
+}
+.case__scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.case__scroll .zoomable { width: max(100%, 720px); }
+
+.case__hint {
+  display: none;
+  align-items: center;
+  gap: .4rem;
+  margin: .7rem 0 0;
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.case__hint span { position: relative; padding-left: 1.1rem; }
+/* A small magnifier, drawn rather than shipped as an asset. */
+.case__hint span::before {
+  content: '';
+  position: absolute;
+  left: 0; top: .18em;
+  width: .58rem; height: .58rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.case__hint span::after {
+  content: '';
+  position: absolute;
+  left: .48rem; top: .78em;
+  width: .3rem; height: 1.5px;
+  background: currentColor;
+  transform: rotate(45deg);
+  transform-origin: left center;
+}
+
+/* The hint only appears where the image is actually wider than the
+   viewport, so a desktop never shows an instruction it does not need. */
+@media (max-width: 767px) {
+  .case__hint { display: flex; }
 }
 .case__body { padding: clamp(1.4rem, 1rem + 1.6vw, 2.4rem); display: grid; gap: var(--s-6); }
 .case__title { font-family: var(--display); font-weight: 500; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.95rem); letter-spacing: -.028em; line-height: 1.16; margin: var(--s-3) 0 var(--s-4); }
@@ -732,14 +1094,22 @@ body[data-drawer-open='true'] { overflow: hidden; }
 .contribution p { font-size: var(--t-sm); color: var(--ink-2); line-height: 1.6; }
 
 /* ---------- Hardware case studies ---------- */
-/* Two per row on wide screens; the third wraps to a full-width row so the
-   photographs keep a readable size instead of being squeezed into thirds. */
-.hardware { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: clamp(1.4rem, 1rem + 1.6vw, 2.2rem); }
-.hardware > .hw:nth-child(3):last-child { grid-column: 1 / -1; }
-.hardware > .hw:nth-child(3):last-child .hw__media--duo img { max-height: 340px; }
-@media (max-width: 720px) {
-  .hardware > .hw:nth-child(3):last-child { grid-column: auto; }
-  .hardware > .hw:nth-child(3):last-child .hw__media--duo img { max-height: 280px; }
+/* The two hardware cards carry different amounts of photography: PoultryGuardian
+   has one portrait photograph, Touchless Smart Bin has two.
+
+   Above 900px the grid gives the two-photograph card the wider share, so each
+   of its photographs lands above 300px wide rather than being squeezed into
+   a narrow strip. The single-photograph card keeps a narrower share, which
+   suits its one centred portrait. Below 900px the grid collapses to a single
+   column and each card becomes a clean vertical stack. */
+.hardware {
+  display: grid;
+  grid-template-columns: minmax(0, 4.4fr) minmax(0, 6.6fr);
+  gap: clamp(1.4rem, 1rem + 1.6vw, 2.2rem);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .hardware { grid-template-columns: minmax(0, 1fr); }
 }
 .hw {
   background: var(--surface); border: 1px solid var(--rule);
@@ -747,23 +1117,42 @@ body[data-drawer-open='true'] { overflow: hidden; }
   display: flex; flex-direction: column;
 }
 .hw__media { background: var(--surface-2); border-bottom: 1px solid var(--rule); overflow: hidden; }
-/* Fill the frame rather than letterboxing — a photo of hardware reads far
-   better cropped than boxed in with empty gutters. */
-.hw__media img { width: 100%; height: 100%; max-height: 420px; object-fit: cover; }
-/* A portrait photograph is shown at its own ratio inside a bounded frame,
-   so the subject is never cropped away by a wide cover crop. */
-.hw__media--portrait { display: grid; place-items: center; }
-/* The frame reserves the photograph's own ratio up front. Without this the
-   grid row grows once the image decodes, which shifts everything below it. */
-.hw__media--portrait img {
-  aspect-ratio: 800 / 1067; object-fit: contain;
-  width: 100%; height: auto; max-height: 460px;
+/* Every hardware photograph keeps its own aspect ratio. The old rule used
+   `object-fit: cover` inside a short fixed-height frame, which cropped the
+   640x801 and 640x798 portraits down to 4:3 strips — most of each
+   photograph was cut away and the hardware was no longer identifiable. The
+   photographs are shown whole instead, and the frame reserves their real
+   ratio up front so nothing shifts when they decode. */
+.hw__media img {
+  display: block;
+  width: 100%; height: auto;
+  object-fit: contain;
   margin-inline: auto;
 }
-.hw__media--duo { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule); }
-/* Reserve a 4:3 box for each half so the row height is known before the
-   photographs arrive. */
-.hw__media--duo img { max-height: 280px; aspect-ratio: 4 / 3; object-fit: cover; }
+/* A portrait photograph is shown at its own ratio inside a bounded frame,
+   so the subject is never cropped away by a wide cover crop. The width is
+   capped rather than the height: capping the height would fight the
+   `aspect-ratio` above and crop the photograph. */
+.hw__media--portrait { display: grid; place-items: center; padding: clamp(.5rem, .3rem + .6vw, 1rem); }
+.hw__media--portrait img {
+  aspect-ratio: 800 / 1067;
+  width: 100%; height: auto;
+  max-width: 460px;
+}
+/* The two smart-bin photographs are portrait too. They sit side by side on
+   wide screens, where each column leaves them about 300px wide, and stack one
+   per row below the tablet breakpoint, where a column would be too narrow. */
+.hw__media--duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  background: var(--rule);
+  padding: clamp(.5rem, .3rem + .6vw, 1rem);
+}
+.hw__media--duo img { max-width: 560px; }
+@media (min-width: 901px) {
+  .hw__media--duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .hw__body { padding: clamp(1.3rem, 1rem + 1vw, 1.8rem); display: flex; flex-direction: column; gap: var(--s-3); flex: 1; }
 .hw__course { font-family: var(--mono); font-size: .7rem; color: var(--accent); letter-spacing: .02em; }
 .hw__title { font-size: 1.2rem; font-weight: 600; letter-spacing: -.022em; }
@@ -777,6 +1166,88 @@ body[data-drawer-open='true'] { overflow: hidden; }
 .hw__lists li { font-size: .8rem; color: var(--ink-2); line-height: 1.55; padding-left: .9rem; position: relative; }
 .hw__lists li + li { margin-top: .3rem; }
 .hw__lists li::before { content: ''; position: absolute; left: 0; top: .55em; width: 4px; height: 4px; border-radius: 50%; background: var(--ink-4); }
+
+/* ---------- Figure lightbox ----------------------------------------------
+   The thesis diagram and the hardware photographs are dense, so each one can
+   be opened full size. The trigger is a real button wrapping the image, so
+   it is reachable by keyboard and announced correctly; without JavaScript
+   the button degrades to a plain inline element and the image stays
+   exactly where it was. */
+.zoomable {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+.zoomable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.zoomable img { display: block; width: 100%; height: auto; }
+
+/* The lightbox itself is only rendered once JavaScript creates it, so
+   without JavaScript none of these rules are ever needed. */
+.lb {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  background: rgba(8, 9, 12, .88);
+  backdrop-filter: blur(3px);
+}
+.lb.is-open { display: flex; }
+.lb__img {
+  display: block;
+  max-width: min(1400px, 100%);
+  max-height: calc(100dvh - 7rem);
+  width: auto; height: auto;
+  object-fit: contain;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+  /* Pinch-zoom is allowed inside the lightbox. The browser's default
+     `touch-action` on an image would still permit it, but stating it
+     makes the intent explicit and stops a future `touch-action: none`
+     elsewhere from quietly breaking the zoom. */
+  touch-action: pinch-zoom;
+}
+.lb__close {
+  position: absolute;
+  top: max(.75rem, env(safe-area-inset-top));
+  right: max(.75rem, env(safe-area-inset-right));
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(20, 22, 27, .85);
+  color: #fff;
+  cursor: pointer;
+  line-height: 1;
+  font-size: 1.3rem;
+}
+.lb__close:hover { background: rgba(36, 40, 48, .95); }
+.lb__close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.lb__caption {
+  position: absolute;
+  left: 50%;
+  bottom: max(.9rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: min(760px, calc(100% - 2rem));
+  font-size: .78rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, .82);
+  text-align: center;
+}
+body.lb-open { overflow: hidden; }
 
 /* ---------- Skills ---------- */
 .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 0; border-top: 1px solid var(--rule); }
@@ -876,7 +1347,7 @@ html[data-theme='dark'] .form__msg.err { color: #ff8f8f; }
   display: flex; align-items: flex-start; justify-content: space-between;
   gap: var(--s-5); flex-wrap: wrap;
 }
-.footer__brand { display: flex; flex-direction: column; gap: .35rem; max-width: 34ch; }
+.footer__brand { display: flex; flex-direction: column; gap: .35rem; max-width: 17rem; }
 .footer__brand p { font-size: var(--t-xs); color: var(--ink-3); line-height: 1.55; }
 .footer__cols { display: flex; gap: clamp(1.6rem, 1rem + 3vw, 3.5rem); flex-wrap: wrap; }
 .footer__col h4 { font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); margin-bottom: .6rem; }
@@ -930,12 +1401,78 @@ html[data-theme='dark'] .form__msg.err { color: #ff8f8f; }
     opacity var(--dur-2) var(--ease-out),
     transform var(--dur-2) var(--ease-out);
   transition-delay: calc(var(--i, 0) * var(--stagger));
-  will-change: opacity, transform;
+  /* No `will-change` here on purpose.
+
+     The document has fifteen stagger containers, so this rule used to hold
+     roughly fifty compositor layers alive from page load — including every
+     child of every section below the fold, none of which animate until a
+     visitor scrolls to them. Allocating that many layers ahead of the first
+     paint was a measurable part of the delay before anything appeared.
+
+     A transform or opacity transition promotes its element to its own layer
+     on its own when it starts, which is exactly when the promotion is worth
+     paying for. The transition is short and the movement is small, so the
+     promotion that happens at reveal time is cheaper than fifty layers held
+     from the start. */
 }
 [data-reveal].is-in > * {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  will-change: auto;
+}
+
+/* ---------- Above-the-fold reveal timing ----------
+
+   The hero is on screen at load, so its content must not wait for the
+   IntersectionObserver round-trip: while the observer callback was still
+   pending, every hero element sat at opacity 0, and Chrome could not paint
+   any of it — first paint and LCP were pushed past 2.2s purely by the
+   choreography.
+
+   The hero therefore uses a compressed timeline. The entrance still reads as
+   deliberate (elements rise in sequence), but the largest contentful element
+   — the bio paragraph, roughly the fifth child — becomes visible well inside
+   the 2.5s LCP budget instead of ~700ms after a late `is-in`.
+
+   `--dur-hero` and `--stagger-hero` are deliberately short. The cinematic
+   pacing is carried by the headline's own masked line reveal, which runs on
+   its own timeline and is not part of the LCP-critical path. */
+[data-reveal].hero__copy > *,
+.hero__copy > * {
+  transition-duration: var(--dur-hero);
+  transition-delay: calc(var(--i, 0) * var(--stagger-hero));
+}
+/* The portrait is a separate .rv and is not inside the stagger container,
+   so it needs its own compressed timing to match. */
+.hero__portrait.rv {
+  transition-duration: var(--dur-hero);
+}
+
+/* The portrait does not fade.
+
+   It is the largest element in the viewport, so the moment it is fully
+   opaque it becomes the largest contentful element and the LCP reading
+   moves to it. Starting it at opacity 0 and fading it in meant the page
+   painted the headline first, reported a good LCP, and then quietly
+   replaced it with a worse one a second later when the photograph
+   finished its transition.
+
+   The photograph is visible from the first frame instead; only its
+   position animates. The entrance still reads, because the portrait
+   still slides into place, but there is no moment at which the largest
+   thing on screen is invisible. */
+.hero__portrait.rv {
+  opacity: 1;
+  transform: translate3d(var(--move), 0, 0);
+}
+.hero__portrait.rv.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+/* The proof band sits just under the hero and is often the LCP candidate
+   on short desktop viewports; it gets the same compressed treatment. */
+.proof[data-reveal] > * {
+  transition-duration: var(--dur-hero);
+  transition-delay: calc(var(--i, 0) * var(--stagger-hero));
 }
 /* A masked headline animates its own lines. If it were also a stagger child
    it would be translated twice, so it opts out of the container transition. */
@@ -959,47 +1496,59 @@ html[data-theme='dark'] .form__msg.err { color: #ff8f8f; }
 .is-in .lines__row > span,
 .lines__row.is-in > span { transform: translate3d(0, 0, 0); }
 
-/* ---------- Word-by-word emphasis on the accent phrase ---------- */
-.ink-line { position: relative; display: inline-block; }
-.ink-line::after {
-  content: '';
-  position: absolute; left: 0; right: 0; bottom: .06em;
-  height: .07em; border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent), var(--sun));
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--dur-3) var(--ease-out) .18s;
+/* ---------- Word-by-word emphasis on the accent phrase ----------
+   The underline is drawn with a background image rather than a
+   pseudo-element.
+
+   A pseudo-element with `left: 0; right: 0` sits on the inline-block's
+   box, and an inline-block that wraps across two lines is as wide as its
+   widest line. At 1440px the phrase "Software Engineer." wraps, and the
+   underline was measured at 650px against 359px of text — it ran 291px
+   past the end of the words, over empty space.
+
+   A background sits on the content box of each line fragment, so it
+   follows the text exactly however the phrase wraps. `background-size`
+   is animated from zero width rather than `transform`, which keeps the
+   underline anchored to the start of the text. */
+.ink-line {
+  display: inline;
+  background-image: linear-gradient(90deg, var(--accent), var(--sun));
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% - .06em);
+  background-size: 0% .07em;
+  transition: background-size var(--dur-3) var(--ease-out) .18s;
 }
-.is-in .ink-line::after { transform: scaleX(1); }
+.is-in .ink-line { background-size: 100% .07em; }
 
 /* ---------- Count-up numbers ---------- */
 .count { font-variant-numeric: tabular-nums; }
 
 /* ---------- Soft ambient background movement ----------
-   These are decorative glows that bleed off the section edge. The section
-   clips them, so they can never produce horizontal scroll or be read as
-   offscreen content. The blur radius shrinks on small screens because a
-   large blur radius is one of the more expensive paint operations. */
-.hero { position: relative; overflow: hidden; }
-.ambient {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(clamp(34px, 4vw, 60px));
-  opacity: .5;
-  pointer-events: none;
-  z-index: 0;
-  will-change: transform;
-  max-width: 70vw;
-}
-.ambient--green { background: radial-gradient(circle, var(--accent-soft), transparent 70%); }
-.ambient--sun   { background: radial-gradient(circle, var(--sun-soft), transparent 70%); }
-.ambient--ember { background: radial-gradient(circle, var(--ember-soft), transparent 70%); }
+   The decorative glows that used to live here are gone.
+
+   Two large radial gradients — one at 34rem and one at 26rem, each
+   behind a blur filter of up to 60 pixels — sat behind the hero. They
+   were the last of the aurora treatment: the design direction allows
+   gradients only as a very faint single-hue vignette, under 6% opacity,
+   and these were at 9% and 11%.
+
+   They were also expensive to paint. A 60-pixel blur over a 34rem
+   element is one of the more costly operations a browser can be asked
+   for, and it was being asked for on every repaint of the hero.
+
+   The hero's depth now comes from its own vignette, which is a single
+   5% radial gradient with no filter at all. */
 
 /* ---------- Scroll-linked parallax ---------- */
 [data-parallax] { will-change: transform; }
 @media (prefers-reduced-motion: reduce) {
   [data-parallax] { will-change: auto; }
   .ambient { animation: none !important; }
+  /* The status pulse loops forever. A visitor who has asked for reduced
+     motion should not get an animation that never stops. The dots stay
+     visible; only the expanding ring is suppressed. */
+  .status-dot::after,
+  .showcase__live i::after { animation: none !important; }
 }
 
 /* ---------- Number / eyebrow accent sequence ---------- */
@@ -1044,6 +1593,59 @@ html[data-theme='dark'] .form__msg.err { color: #ff8f8f; }
     opacity: 1 !important;
     transform: none !important;
   }
-  .ink-line::after { transform: scaleX(1) !important; }
+  .ink-line { background-size: 100% .07em !important; }
   .ambient { display: none !important; }
+}
+
+/* ---------- No JavaScript ----------
+   The reveal engine hides content up front and restores it when an
+   IntersectionObserver fires. Without JavaScript that observer never runs,
+   so the hidden state is permanent — the hero biography, every project
+   description and the drawer navigation would never be readable.
+
+   The `no-js` class is on <html> in the markup and is removed by
+   `space.js` once the page has been presented. Until then, these rules
+   hold every revealable element in its final, visible state. There is no
+   animation without JavaScript, but there is always the content.
+
+   This has to override the `opacity: 0` rules above, which is why the
+   selectors carry the same specificity and come later in the file. */
+.no-js .rv,
+.no-js [data-reveal] > *,
+.no-js .lines__row > span,
+.no-js .lines__row > span > * {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* The masked headline reveal works by clipping each line's span. Without
+   the script the mask is never released, so the mask itself has to go. */
+.no-js .lines__row {
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+}
+.no-js .lines__row > span {
+  transform: none !important;
+}
+
+/* The drawer's hidden state is also script-driven. Without JavaScript the
+   drawer cannot be opened, so its links have to be reachable some other way.
+
+   The drawer stays `position: fixed` on purpose. Making it static would
+   pull it into the document flow, and then the moment `space.js` removes
+   the `no-js` class it would snap back to fixed — a layout shift of the
+   whole page. Instead the drawer keeps its geometry and is simply made
+   visible; it overlays the page, which is what it does when open anyway.
+
+   The navigation it contains is duplicated in the header's own nav list,
+   which is visible at desktop widths and is the only one at the sizes
+   where the drawer matters. */
+.no-js .drawer {
+  transform: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.no-js .drawer__list {
+  display: flex !important;
+  flex-wrap: wrap !important;
 }

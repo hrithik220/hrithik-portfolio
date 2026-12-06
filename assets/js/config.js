@@ -8,5 +8,5 @@
  * The key below routes messages to the inbox this project was configured with.
  */
 window.PORTFOLIO_CONFIG = {
-  web3formsAccessKey: '0e7bee42-b7f5-4c50-bed8-a72d295caec8'
+  web3formsAccessKey: '0e7bee42-b7f5-4c50-bed8-a72d295caec8',
 };

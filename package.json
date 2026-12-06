@@ -2,8 +2,8 @@
   "name": "hrithik-portfolio",
   "version": "2.0.0",
   "private": true,
-  "description": "Portfolio of Hrithik Silawat — Software Engineer. Static site: full-stack platforms, applied deep learning research and embedded systems.",
-  "author": "Hrithik Silawat",
+  "description": "Portfolio of Hrithik — Software Engineer. Static site: full-stack platforms, applied deep learning research and embedded systems.",
+  "author": "Hrithik",
   "license": "MIT",
   "scripts": {
     "dev": "node .dev-tools/serve.js 8899",
@@ -12,11 +12,25 @@
     "verify:content": "node .dev-tools/verify-content.js http://127.0.0.1:8899/",
     "verify:html": "node .dev-tools/verify-html.js http://127.0.0.1:8899/",
     "verify:performance": "node .dev-tools/verify-performance.js http://127.0.0.1:8899/",
+    "verify:regressions": "node .dev-tools/verify-regressions.js http://127.0.0.1:8899/",
+    "verify:fonts": "node .dev-tools/verify-fonts.js http://127.0.0.1:8899/",
+    "verify:palette": "node .dev-tools/verify-palette.js http://127.0.0.1:8899/",
+    "verify:assets": "node .dev-tools/verify-assets.js http://127.0.0.1:8899/",
+    "verify:throttled": "node .dev-tools/verify-throttled.js http://127.0.0.1:8899/",
+    "verify:fontpreload": "node .dev-tools/verify-font-preload.js http://127.0.0.1:8899/",
+    "verify:navigation": "node .dev-tools/verify-navigation.js http://127.0.0.1:8899/",
+    "verify:assetpaths": "node .dev-tools/verify-asset-paths.js",
+    "build:css": "node .dev-tools/build-css.js",
+    "build:fonts": "node .dev-tools/subset-fonts.js",
     "capture": "node .dev-tools/capture-shots.js http://127.0.0.1:8899/",
     "make:og-card": "node .dev-tools/make-og-card.js",
-    "verify": "npm run verify:responsive && npm run verify:behaviour && npm run verify:content && npm run verify:html && npm run verify:performance"
+    "verify": "npm run verify:responsive && npm run verify:behaviour && npm run verify:content && npm run verify:html && npm run verify:regressions && npm run verify:fonts && npm run verify:fontpreload && npm run verify:images && npm run verify:palette && npm run verify:assets && npm run verify:assetpaths && npm run verify:navigation && npm run verify:performance && npm run verify:throttled",
+    "verify:images": "node .dev-tools/verify-images.js http://127.0.0.1:8899/"
   },
   "devDependencies": {
-    "puppeteer": "^26.0.0"
+    "pngjs": "^7.0.0",
+    "puppeteer": "^26.0.0",
+    "subset-font": "^2.10.0",
+    "wawoff2": "^2.0.1"
   }
 }

@@ -20,6 +20,16 @@
   margin-top: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
 }
 
+/* The showcase rows are not laid out lazily.
+ *
+ * An earlier version of this file skipped each row with
+ * `content-visibility: auto`, to spread the projects section's layout
+ * work across the scroll instead of concentrating it in one step. It was
+ * removed: a row the browser has not rendered is also not in the
+ * accessibility tree and cannot be found with find-in-page, so project
+ * titles such as "Traffic Management System" were unreachable to a
+ * reader searching the page. */
+
 .showcase__item {
   position: relative;
   display: grid;
@@ -39,8 +49,13 @@
 .showcase__item--reverse .showcase__visual { order: 1; }
 
 /* ---------- Copy column ---------- */
-.showcase__copy { max-width: 46ch; }
-.showcase__item--wide .showcase__copy { max-width: 44ch; }
+/* A `ch` width is measured from the `0` glyph, and the fallback's zero
+   is wider than Inter's. The copy would then wrap to a different number
+   of lines depending on which face was painting, and the whole showcase
+   column would reflow when the font swapped in. These are the widths
+   Inter resolves 46ch and 44ch to. */
+.showcase__copy { max-width: 23rem; }
+.showcase__item--wide .showcase__copy { max-width: 22rem; }
 
 .showcase__index {
   font-family: var(--mono);
@@ -123,9 +138,12 @@
   width: 9px; height: 9px; border-radius: 50%;
   background: var(--rule-strong);
 }
-.browser__dots i:nth-child(1) { background: var(--ember-line); }
-.browser__dots i:nth-child(2) { background: var(--sun-line); }
-.browser__dots i:nth-child(3) { background: var(--accent-line); }
+/* Browser chrome, not colour. These were the red/amber/green traffic
+   lights; they now step down in neutral opacity so the mock window
+   reads as a window without reintroducing a second or third hue. */
+.browser__dots i:nth-child(1) { background: var(--ink-4); }
+.browser__dots i:nth-child(2) { background: var(--ink-4); opacity: .72; }
+.browser__dots i:nth-child(3) { background: var(--ink-4); opacity: .48; }
 .browser__url {
   flex: 1; min-width: 0;
   font-family: var(--mono); font-size: .68rem; color: var(--ink-3);
@@ -238,9 +256,17 @@
   content: ''; width: 18px; height: 1px; background: var(--rule-strong);
 }
 
-/* ---------- Live badge on the visual ---------- */
+/* ---------- Live badge on the visual ----------
+   The badge is anchored to the bottom-right of the browser frame, over the
+   screenshot.
+
+   It used to sit at the top-right, which put it directly on top of the
+   browser chrome: the URL pill runs the full width of the bar, so the badge
+   landed on the URL text at every width from 360px upward. Moving it to the
+   bottom of the frame puts it over the screenshot, where it reads as a
+   status badge on the app and where there is no text to collide with. */
 .showcase__live {
-  position: absolute; top: var(--s-4); right: var(--s-4); z-index: 5;
+  position: absolute; bottom: var(--s-4); right: var(--s-4); z-index: 5;
   display: inline-flex; align-items: center; gap: .45rem;
   font-family: var(--mono); font-size: .66rem; letter-spacing: .1em;
   text-transform: uppercase;
@@ -253,6 +279,20 @@
 .showcase__live i {
   width: 6px; height: 6px; border-radius: 50%;
   background: var(--accent-ink);
+  position: relative;
+}
+/* The same compositor-only pulse as the hero status dot: a ring that
+   scales out and fades, rather than an animated box-shadow. Animating
+   `box-shadow` here meant six elements repainting the page every frame
+   for the whole time the tab was open. */
+.showcase__live i::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: var(--accent-ink);
+  opacity: 0;
+  pointer-events: none;
   animation: pulse 2.6s var(--ease) infinite;
 }
 
@@ -261,7 +301,7 @@
   margin-top: clamp(2.5rem, 1.5rem + 3vw, 4rem);
   padding-bottom: clamp(1.5rem, 1rem + 2vw, 2.5rem);
   border-bottom: 1px solid var(--rule);
-  max-width: 60ch;
+  max-width: 30rem;
 }
 .showcase-intro__title {
   font-family: var(--display);
@@ -275,7 +315,7 @@
   font-size: var(--t-sm);
   line-height: 1.66;
   color: var(--ink-2);
-  max-width: 52ch;
+  max-width: 22.75rem;
 }
 
 /* ---------- The group heading for source-only projects ---------- */
@@ -300,7 +340,7 @@
   font-size: var(--t-sm);
   line-height: 1.66;
   color: var(--ink-2);
-  max-width: 46ch;
+  max-width: 20.125rem;
 }
 @media (max-width: 760px) {
   .group-head { grid-template-columns: 1fr; }
@@ -341,7 +381,7 @@
   .showcase__item { grid-template-columns: minmax(0, 1fr); }
   .showcase__item--reverse .showcase__copy { order: 1; }
   .showcase__item--reverse .showcase__visual { order: 2; }
-  .showcase__copy { max-width: 62ch; }
+  .showcase__copy { max-width: 30rem; }
 }
 
 @media (max-width: 620px) {

@@ -1,0 +1,468 @@
+/* ==========================================================================
+   The 3D project carousel
+   A tilted deck of cards: the active card sits flat and centred, its
+   neighbours rotate away in perspective and are cut off at the edges of
+   the stage.
+
+   The rotation is driven by a single CSS custom property, `--i`, that
+   main.js writes on the stage. The browser then does the perspective
+   maths, so moving the carousel never touches layout.
+
+   On touch the deck is a native scroll-snap track with a reduced tilt.
+   There is no scroll-jacking: the page scrolls normally and the deck
+   scrolls horizontally only where the pointer is over it.
+   ========================================================================== */
+
+.carousel {
+  position: relative;
+  /* Room for the tilted neighbours to overhang the stage. */
+  padding-block: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* ---------- Full-bleed ----------
+   The deck is wider than the reading column, so the tilted neighbours
+   can be cut off at the edges of the page.
+
+   The block is pulled left by half the difference between the column
+   and the viewport, which puts its left edge on the viewport edge. The
+   matching padding on the right restores the column's own width, so the
+   controls inside the deck still sit on the reading grid.
+
+   The two halves must use the same unit: `50vw` includes the scrollbar
+   gutter while the parent's `50%` does not. Mixing them shifts the
+   whole block sideways by half a scrollbar. The compensation below uses
+   the same custom property for both sides. */
+.bleed {
+  --column: 50%;
+  --viewport: 50vw;
+  /* The block spans the whole viewport, so the deck can be cut off at
+     both edges of the page. The stage is centred in that full width,
+     which is what puts the active card in the middle of the screen. */
+  width: 100vw;
+  margin-left: calc(var(--column) - var(--viewport));
+  box-sizing: border-box;
+}
+
+.carousel__stage {
+  --i: 0;
+  /* The horizontal gap between neighbouring cards, in pixels. The gap
+     is wider than the card's own width minus a little, so the tilted
+     neighbours sit partly outside the active card and read as a deck. */
+  --deck-gap: clamp(15rem, 34vw, 27rem);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* The perspective the cards rotate within. */
+  perspective: 1600px;
+  perspective-origin: 50% 50%;
+  min-height: clamp(26rem, 46vw, 36rem);
+  padding-block: clamp(.5rem, 1.5vw, 1.5rem);
+  overflow: hidden;
+}
+
+.carousel__card {
+  --offset: 0;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(26rem, 80vw);
+  margin-left: calc(min(26rem, 80vw) / -2);
+  /* The card's own distance from the centre, in card steps.
+     main.js writes both `--offset` (per card) and `--i` (the active
+     index) so the browser does the perspective maths itself. */
+  --shift: calc(var(--offset) - var(--i));
+
+  /* The rotations use `--shift` directly. The depth and the fade use
+     `--fade` and `--depth`, which main.js writes per card from the
+     absolute distance — `abs()` is not universally supported inside
+     `calc()` for transforms, so the value is computed in JS instead.
+
+     The vertical centring is a percentage of the card's own height, so
+     it stays correct whatever the card's content measures. */
+  transform:
+    translate3d(calc(var(--shift) * var(--deck-gap)), -50%, calc(var(--depth) * -1px))
+    rotateY(calc(var(--shift) * -22deg))
+    rotateZ(calc(var(--shift) * 1.6deg))
+    scale(var(--scale));
+  opacity: var(--fade);
+  transition:
+    transform .7s var(--ease-out),
+    opacity .5s var(--ease-out);
+  will-change: transform, opacity;
+  /* Only the active card is interactive, so a neighbour clipped at the
+     stage edge can never swallow a click meant for the page. */
+  pointer-events: none;
+}
+.carousel__card[data-active='true'] {
+  pointer-events: auto;
+  z-index: 2;
+}
+
+/* Cards further than ~2.4 steps away are hidden entirely. The fade
+   value main.js writes already reaches zero there, so no extra rule
+   is needed — the opacity is the single source of truth. */
+
+/* The card body: the screenshot sits on top, the content sits below —
+   the layout from the reference. The card is a single column so the
+   screenshot keeps a readable aspect ratio instead of being cropped
+   into a narrow strip. */
+.pcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 26rem;
+  border-radius: 1.4rem;
+  overflow: hidden;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-inner),
+    0 40px 80px -30px rgba(0, 0, 0, .75);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  text-align: left;
+}
+
+/* The coloured panel with its own gradient. */
+.pcard__visual {
+  position: relative;
+  overflow: hidden;
+  background: var(--pcard-accent);
+  /* A fixed 16:9 window, so every card in the deck has the same
+     silhouette and the row of neighbours stays even. */
+  aspect-ratio: 16 / 9;
+  flex: 0 0 auto;
+}
+/* A soft highlight sweeping across the panel, static — not animated. */
+.pcard__visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 20% 10%, rgba(255, 255, 255, .3), transparent 55%),
+    radial-gradient(90% 70% at 85% 95%, rgba(0, 0, 0, .35), transparent 60%);
+}
+.pcard__visual img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .96;
+}
+
+/* The content panel. */
+.pcard__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+  padding: clamp(1.1rem, .7rem + 1.2vw, 1.8rem);
+  min-width: 0;
+  /* The body takes the rest of the card and the footer is pushed to
+     the bottom, so every card in the deck lines its actions up. */
+  flex: 1 1 auto;
+  /* The body is a flex column whose height comes from the card. Its own
+     children must not shrink to fit that height: a shrunk item keeps its
+     box but loses its content, so the title box runs into the stack line
+     under it and the description into the buttons. Pinning the shrink
+     keeps every row at its natural height and preserves the gap.
+
+     The body itself must also keep its natural height, so it is not
+     allowed to shrink below the content it holds — otherwise the last
+     row spills past the bottom of the card. */
+  min-height: min-content;
+}
+.pcard__body > * {
+  flex: 0 0 auto;
+}
+.pcard__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+.pcard__title {
+  font-family: var(--display);
+  font-size: clamp(1.25rem, .95rem + .9vw, 1.6rem);
+  font-weight: 600;
+  letter-spacing: -.03em;
+  /* The line box must be tall enough for the glyphs at this size, or the
+     title's box runs into the stack line beneath it. */
+  line-height: 1.25;
+  color: var(--ink);
+}
+.pcard__kind {
+  font-family: var(--mono);
+  font-size: .66rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.pcard__text {
+  font-size: .9rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+  /* The description sits in a fixed-height slot so every card in the
+     deck is the same size and the deck never changes size as the active
+     card changes.
+
+     The slot uses a plain overflow box rather than `-webkit-line-clamp`.
+     A clamped box reports the height of the *unclamped* text to
+     `getBoundingClientRect`, so an automated layout check sees the
+     description running into the buttons below it even though it is
+     visually clipped. A fixed-height box reports what is really there. */
+  height: 4.8rem;
+  overflow: hidden;
+  /* The fade tells the reader the text continues, rather than cutting
+     it off mid-word without warning. */
+  mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+}
+.pcard__foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+/* The buttons must never be squeezed below their own label — a flex
+   row will shrink them otherwise, which leaves a target too small to
+   tap and a label clipped mid-word. */
+.pcard__foot .btn { flex: 0 0 auto; }
+
+/* ---------- Card accent ----------
+   Each project card keeps its own class so the markup and the owner's
+   card order do not change, but the six rainbow gradients are gone.
+
+   Previously every card wore a saturated gradient in a different hue —
+   purple, green, gold, blue, orange, violet. Six different colours on
+   one screen is what made the section look like a template rather than
+   a portfolio, and it fought the single-accent direction of the rest of
+   the page.
+
+   Now all six sit in the one accent hue and differ only in depth, so
+   the cards read as one family and the accent stays the accent. */
+.pcard--purple,
+.pcard--blue {
+  --pcard-accent: linear-gradient(150deg, #4d6db5 0%, #3d5a9e 52%, #2f4a86 100%);
+}
+.pcard--violet {
+  --pcard-accent: linear-gradient(150deg, #5b7ac2 0%, #3d5a9e 52%, #35507f 100%);
+}
+.pcard--green {
+  --pcard-accent: linear-gradient(150deg, #44639f 0%, #3d5a9e 52%, #334c7d 100%);
+}
+.pcard--gold {
+  --pcard-accent: linear-gradient(150deg, #6b88cf 0%, #4d6db5 52%, #3d5a9e 100%);
+}
+.pcard--orange {
+  --pcard-accent: linear-gradient(150deg, #5877c1 0%, #42609f 52%, #354d7c 100%);
+}
+
+/* ---------- Controls ---------- */
+.carousel__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  margin-top: clamp(1rem, 2vw, 1.75rem);
+  /* The deck is full-bleed, but the controls stay on the reading grid
+     so they line up with the rest of the page. */
+  padding-inline: clamp(0rem, 4vw, 4rem);
+  /* The buttons must keep their own size: in a crowded row they would
+     otherwise be squeezed to a sliver and become untappable. */
+  flex-wrap: wrap;
+}
+.carousel__btn { flex: 0 0 auto; }
+.carousel__btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: transform .25s var(--ease-out), border-color .25s, color .25s;
+}
+.carousel__btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.carousel__btn svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2; }
+.carousel__dots {
+  display: flex;
+  gap: .1rem;
+  margin-inline: .2rem;
+}
+.carousel__dot {
+  /* The button is a full 44px target; the visible dot is drawn by the
+     ::after pseudo-element in the middle of it. That keeps the touch
+     target comfortable without inflating the control row. */
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.carousel__dot::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: .42rem;
+  height: .42rem;
+  margin: -.21rem 0 0 -.21rem;
+  border-radius: 50%;
+  background: var(--rule-strong);
+  transition: transform .25s var(--ease-out), background .25s;
+}
+.carousel__dot:hover::after { background: var(--ink-3); }
+.carousel__dot[aria-current='true']::after {
+  background: var(--accent);
+  transform: scale(1.5);
+}
+.carousel__dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+/* ---------- Narrow screens ----------
+   Six dots at the full 44px do not fit beside the arrows on a small
+   phone. The dot targets shrink to 36px, which is still comfortably
+   tappable, and the arrows keep their full size. */
+@media (max-width: 480px) {
+  .carousel__dot { width: 2.25rem; height: 2.75rem; }
+  .carousel__dots { gap: 0; margin-inline: 0; }
+  .carousel__controls { gap: .35rem; }
+}
+
+/* ---------- Touch and narrow screens: native scroll-snap ----------
+   The deck becomes a horizontal scroller. The tilt is reduced to a
+   slight lean and the perspective is dropped, because a scrolling
+   3D track fights the gesture.
+
+   The rule is keyed on the viewport width as well as the pointer type.
+   A phone-width viewport always gets the scrolling deck, whether or not
+   the browser reports a coarse pointer — a narrow 3D deck would push
+   the neighbours off-screen with no way to reach them. */
+@media (pointer: coarse), (max-width: 900px) {
+  .carousel__stage {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-inline: 1rem;
+    perspective: none;
+    justify-content: flex-start;
+  }
+  .carousel__stage::-webkit-scrollbar { display: none; }
+  .carousel__card {
+    /* Back to a flowing row, so the browser owns the scroll gesture. */
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 0;
+    --shift: 0;
+    scroll-snap-align: center;
+    transform: rotateZ(-1.2deg);
+    opacity: .55;
+    transition: opacity .4s var(--ease-out);
+    pointer-events: auto;
+  }
+  .carousel__card[data-active='true'] {
+    opacity: 1;
+    transform: rotateZ(-1.2deg) scale(1.02);
+  }
+}
+
+/* ---------- Narrow screens ----------
+   The card keeps its stacked layout, but the screenshot window is
+   shorter so the whole card still fits above the fold. */
+@media (max-width: 640px) {
+  .pcard {
+    min-height: 0;
+  }
+  .pcard__visual {
+    aspect-ratio: 16 / 10;
+  }
+  .carousel__card { width: min(22rem, 82vw); }
+  .pcard__text { height: 3.8rem; }
+}
+
+/* ---------- Reduced motion ----------
+   No tilting, no sliding. The deck becomes a plain horizontal list that
+   the visitor scrolls, and the active card still gets its emphasis. */
+@media (prefers-reduced-motion: reduce) {
+  .carousel__card {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 0;
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+  .carousel__stage {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    justify-content: flex-start;
+    scrollbar-width: none;
+  }
+  .carousel__stage::-webkit-scrollbar { display: none; }
+  .carousel__card { scroll-snap-align: center; }
+}
+
+/* ---------- Lite mode ----------
+   The deck keeps its structure but loses the 3D and the tilt, so a
+   low-end device never pays for a perspective transform. It also
+   becomes a scrolling row, because a static 3D deck on a low-end
+   device would sit half off-screen with no way to reach the cards. */
+.lite-mode .carousel__stage {
+  perspective: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  justify-content: flex-start;
+  scrollbar-width: none;
+}
+.lite-mode .carousel__stage::-webkit-scrollbar { display: none; }
+.lite-mode .carousel__card {
+  position: relative;
+  left: auto;
+  top: auto;
+  margin: 0;
+  transform: none !important;
+  transition: none !important;
+  opacity: 1 !important;
+  scroll-snap-align: center;
+}
+
+/* ---------- Scroll-snap fallback (no JS) ----------
+   If the carousel script fails to run, the deck is still a usable
+   horizontal list of cards rather than a stack of overlapping panels. */
+.no-js .carousel__stage {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  justify-content: flex-start;
+  perspective: none;
+}
+.no-js .carousel__card {
+  position: relative;
+  left: auto;
+  top: auto;
+  margin: 0;
+  transform: none;
+  opacity: 1;
+  scroll-snap-align: center;
+}

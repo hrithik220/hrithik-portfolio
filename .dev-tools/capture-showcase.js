@@ -3,6 +3,7 @@
  */
 const path = require('path');
 const puppeteer = require('puppeteer');
+const { launchBrowser, closeBrowser } = require('./browser');
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8899/';
 const OUT = path.resolve(__dirname, 'shots');

@@ -1,0 +1,184 @@
+/* ==========================================================================
+   Glass surfaces
+
+   The translucent panels, the metallic counters and the small chips that
+   sit on the page: the portrait frame, the statistic values, the project
+   labels and their "Live" markers.
+
+   The cinematic layer that used to live here — a near-black canvas with a
+   parallax starfield, a drifting eclipse halo and a cursor glow — was
+   removed. The reasoning is recorded below, and in `background.css`,
+   which now provides the background instead.
+   ========================================================================== */
+
+/* ---------- Tokens ----------
+   The glass surfaces have their own palette, separate from the editorial
+   tokens in styles.css, so the panels can be retuned without touching the
+   reading surfaces. Dark is the default; the light theme override sits
+   further down. */
+:root {
+  --glass-bg: rgba(16, 19, 27, .58);
+  --glass-border: rgba(255, 255, 255, .11);
+  --glass-inner: rgba(255, 255, 255, .07);
+  --chip-ink: #12151c;
+  --chip-bg: rgba(255, 255, 255, .92);
+  --chip-border: rgba(255, 255, 255, .6);
+}
+
+
+/* ---------- The canvas, the halo and the stars ----------
+   All three are gone.
+
+   The canvas was a fixed, opaque, full-viewport layer that the
+   starfield loop repainted every frame. The halo was a drifting indigo
+   ring painted onto it. The stars were a near layer of twinkling dots
+   above it.
+
+   The halo is the part that had to go on design grounds: it was a large
+   indigo radial glow behind the content, which is exactly the aurora
+   treatment the design direction rules out. The canvas and the stars are
+   the part that had to go on performance grounds: one rAF loop
+   repainting a full-viewport surface measured at 51fps scroll with a
+   115ms long task on a throttled laptop.
+
+   `background.css` replaces all of it with a 3% dot grid and a 4%
+   single-hue vignette. Both are static, both cost nothing to paint, and
+   neither competes with the text.
+
+   The tokens below stay, because the glass surfaces still use them. */
+
+
+/* ---------- Cursor glow ----------
+   Removed. A soft light that followed the pointer across the hero was
+   repainted on every pointer move, on top of a full-viewport canvas that
+   was already repainting itself every frame. On a throttled laptop the
+   combination was measurable: 51fps scrolling with a 115ms long task.
+   The pointer light also had nothing to do with the content. */
+
+
+/* ---------- Glass surfaces ----------
+   The card treatment from the reference: a translucent dark panel with a
+   hairline light border and a soft inner glow. */
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  /* A static inner highlight, never animated. */
+  box-shadow:
+    inset 0 1px 0 var(--glass-inner),
+    var(--shadow-lg);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+}
+
+/* ---------- Accent numerals ----------
+   The big statistics use a single-hue gradient, clipped to the glyphs.
+
+   This used to be a gold metallic gradient. A 200px numeral is the
+   largest single element on the page, so a saturated gold band there
+   dominated the composition and read as decorative rather than
+   editorial. It now uses the one accent hue at two strengths, which
+   keeps the numbers as a highlight without introducing a second
+   colour. */
+.metal {
+  background: linear-gradient(168deg,
+    #b9c9ee 0%,
+    #7e9ede 30%,
+    #4d6db5 58%,
+    #3d5a9e 76%,
+    #93aae2 92%,
+    #c3d0f0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* A hairline of shadow so the number still reads on a pale canvas. */
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .22));
+}
+
+/* ---------- Section eyebrow ----------
+   The tracked-out mono label that sits above every section heading. */
+.eyebrow-space {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  font-family: var(--mono);
+  font-size: .68rem;
+  font-weight: 500;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.eyebrow-space::before {
+  content: '';
+  width: 1.6rem;
+  height: 1px;
+  background: var(--accent);
+}
+
+/* ---------- Mono phase labels ----------
+   "PROJECT 02" style, used on the carousel cards. */
+.phase {
+  font-family: var(--mono);
+  font-size: .62rem;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* ---------- Pill chips ----------
+   The white rounded chips from the reference. */
+.chip-glass {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .34rem .85rem;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: .64rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--chip-ink);
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  white-space: nowrap;
+}
+
+/* ---------- Light theme ----------
+   The same panels, retuned for paper: the glass becomes a white veil and
+   the border an ink hairline. The layout is untouched. */
+[data-theme='light'] {
+  --glass-bg: rgba(255, 255, 255, .72);
+  --glass-border: rgba(15, 23, 42, .09);
+  --glass-inner: rgba(255, 255, 255, .9);
+  --chip-ink: #1e293b;
+  --chip-bg: rgba(255, 255, 255, .92);
+  --chip-border: rgba(15, 23, 42, .1);
+}
+
+/* ---------- Lite mode ----------
+   Low-end devices and reduced-motion users get a still page: the 3D
+   carousel becomes a native scroll-snap track, which lives in
+   `carousel.css`. There is no longer a canvas to stand down, because the
+   decorative canvas layer has been removed. */
+
+/* The lite-mode overrides for the starfield, and the static wash that
+   replaced it, are gone with the rest of the decorative layer.
+
+   The wash was three large indigo radial gradients at 10%, 7% and 5%
+   alpha. That is the aurora treatment the design direction rules out,
+   and it was the reason the dark theme showed a visible blue glow
+   behind the hero. `background.css` now provides the background: a 3%
+   dot grid and a 4% single-hue vignette, both static, both affordable on
+   any device.
+
+   `lite-mode` still has a job. It switches the 3D carousel to a native
+   scroll-snap track on low-end and reduced-motion devices, which lives
+   in `carousel.css`. */
+
+
+/* ---------- Reduced motion ----------
+   The rules that stood the starfield and the cursor glow down are gone
+   with them. What remains is handled in `styles.css` and `carousel.css`,
+   which honour the preference for the reveals and for the 3D deck. */
+

@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer');
+const { launchBrowser, closeBrowser } = require('./browser');
 
 (async () => {
   const [fileArg, pngArg] = process.argv.slice(2);

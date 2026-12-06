@@ -5,16 +5,17 @@
  * load failures. Run: node verify-responsive.js [url]
  */
 const puppeteer = require('puppeteer');
+const { launchBrowser, closeBrowser } = require('./browser');
 
 const URL = process.argv[2] || 'http://127.0.0.1:8899/';
-const WIDTHS = [1920, 1440, 1366, 1024, 768, 430, 390, 360];
-const HEIGHTS = { 1920: 1080, 1440: 900, 1366: 768, 1024: 768, 768: 1024, 430: 932, 390: 844, 360: 800 };
+// The 401-440px band is included on purpose: it is where the compact-navigation
+// breakpoint used to leave the drawer toggle and the nav on the same row, which
+// produced horizontal overflow. It must stay covered as a regression.
+const WIDTHS = [1920, 1440, 1366, 1024, 768, 430, 412, 410, 400, 390, 360];
+const HEIGHTS = { 1920: 1080, 1440: 900, 1366: 768, 1024: 768, 768: 1024, 430: 932, 412: 915, 410: 915, 400: 800, 390: 844, 360: 800 };
 
 (async () => {
-  const browser = await puppeteer.launch({
-    headless: 'new',
-    args: ['--no-sandbox', '--disable-setuid-sandbox']
-  });
+  const browser = await launchBrowser();
 
   let totalProblems = 0;
 
@@ -104,6 +105,12 @@ const HEIGHTS = { 1920: 1080, 1440: 900, 1366: 768, 1024: 768, 768: 1024, 430: 9
         if (s.visibility === 'hidden' || s.opacity === '0' || s.display === 'none') return;
         const drawer = el.closest('.drawer');
         if (drawer && drawer.getAttribute('data-open') !== 'true') return;
+        /* In the 3D deck the neighbouring cards are scaled down, pushed
+           back and faded out. Their contents are not reachable, so their
+           rendered size is not a tap-target problem. Only the active
+           card is checked. */
+        const deckCard = el.closest('.carousel__card');
+        if (deckCard && !deckCard.hasAttribute('data-active')) return;
         if (el.classList.contains('link')) return;         // inline text link
         if (el.closest('.prose') || el.closest('.lead')) return;
         if (el.closest('.featured__facts')) return;        // inline definition link
@@ -125,14 +132,79 @@ const HEIGHTS = { 1920: 1080, 1440: 900, 1366: 768, 1024: 768, 768: 1024, 430: 9
         if (s.visibility === 'hidden' || s.opacity === '0' || s.display === 'none') return true;
         const drawer = el.closest('.drawer');
         if (drawer && drawer.getAttribute('data-open') !== 'true') return true;
+        /* A closed drawer is moved off-screen rather than hidden, so its
+           contents still report a rectangle. Any ancestor that is off the
+           left of the viewport hides its descendants from this check. */
+        let p = el.parentElement;
+        while (p && p !== document.body) {
+          const pr = p.getBoundingClientRect();
+          if (pr.right <= 0 || pr.left >= window.innerWidth) return true;
+          p = p.parentElement;
+        }
         return false;
       };
+      /* The 3D deck deliberately overlaps: the neighbouring cards are
+         rotated in perspective and are cut off at the edges of the
+         stage. `getBoundingClientRect` returns the axis-aligned box of
+         the *transformed* element, so two stacked blocks inside a
+         rotated card report an overlap that is not on screen, and the
+         rotated neighbours report overlaps with the active card.
+
+         The deck is therefore checked in two separate ways:
+           * blocks inside the deck are measured in layout space
+             (`offsetTop`/`offsetHeight`), which the transform does not
+             touch, so a real collision inside a card is still caught;
+           * blocks outside the deck are measured with the viewport
+             rectangle, which is what the reader actually sees. */
+      const inDeck = el => !!el.closest('.carousel__card');
+      /* A card that is not the active one is scaled down, pushed back
+         and faded out. It is a background element, not readable
+         content, so it is left out of the overlap check entirely. */
+      const isActiveCard = el => {
+        const card = el.closest('.carousel__card');
+        return !card || card.hasAttribute('data-active');
+      };
+      /* The offset of an element inside the card, measured in the card's
+         own coordinate space.
+
+         `offsetLeft`/`offsetTop` are relative to the element's
+         `offsetParent`, which is not always the card: in the flowing
+         (scroll-snap) layout the card is positioned relatively and the
+         offset parent is the stage. The offsets are therefore accumulated
+         up to the card, whichever way the tree is arranged. */
+      const offsetIn = (el, stop) => {
+        let x = 0, y = 0, n = el;
+        while (n && n !== stop) {
+          x += n.offsetLeft;
+          y += n.offsetTop;
+          n = n.offsetParent;
+        }
+        return { x: x - (stop ? stop.offsetLeft : 0), y: y - (stop ? stop.offsetTop : 0) };
+      };
+      const layoutBox = el => {
+        const card = el.closest('.carousel__card');
+        const cb = card.getBoundingClientRect();
+        const off = offsetIn(el, card);
+        const left = cb.left + off.x;
+        const top = cb.top + off.y;
+        return {
+          left: left, top: top,
+          width: el.offsetWidth, height: el.offsetHeight,
+          right: left + el.offsetWidth, bottom: top + el.offsetHeight
+        };
+      };
+      const boxOf = el => inDeck(el) ? layoutBox(el) : el.getBoundingClientRect();
+
       for (let i = 0; i < blocks.length; i++) {
         for (let j = i + 1; j < blocks.length; j++) {
           const a = blocks[i], b = blocks[j];
           if (a.contains(b) || b.contains(a)) continue;
           if (isHidden(a) || isHidden(b)) continue;
-          const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+          /* A block in the deck and a block outside it are in different
+             layout contexts and are never compared. */
+          if (inDeck(a) !== inDeck(b)) continue;
+          if (!isActiveCard(a) || !isActiveCard(b)) continue;
+          const ra = boxOf(a), rb = boxOf(b);
           if (ra.width === 0 || rb.width === 0) continue;
           const ox = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
           const oy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);

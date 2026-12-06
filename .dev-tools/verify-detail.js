@@ -3,6 +3,7 @@
  * inside a closed drawer or deliberately positioned off-screen.
  */
 const puppeteer = require('puppeteer');
+const { launchBrowser, closeBrowser } = require('./browser');
 
 const URL = process.argv[2] || 'http://127.0.0.1:8899/';
 const WIDTHS = [1920, 1440, 1024, 768, 430, 390, 360];

@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer');
+const { launchBrowser, closeBrowser } = require('./browser');
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8899/';
 let failures = 0;
@@ -18,7 +19,7 @@ function check(label, ok, detail) {
 (async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
 
-  const browser = await puppeteer.launch({ args: ['--no-sandbox'] });
+  const browser = await launchBrowser();
   const page = await browser.newPage();
   const parseErrors = [];
   page.on('pageerror', e => parseErrors.push(e.message));
@@ -148,11 +149,16 @@ function check(label, ok, detail) {
   check('every image has an alt attribute', noAlt.length === 0, noAlt.map(i => i.src).join(', '));
   const noDims = dom.imgs.filter(i => !i.width || !i.height);
   check('every image declares width and height', noDims.length === 0, noDims.map(i => i.src).join(', '));
-  const belowFold = dom.imgs.filter(i => i.loading !== 'lazy' && i.src.includes('profile-720') === false);
+  /* The hero portrait is the only image that must load eagerly. It is
+     identified by its asset family rather than one filename, because the
+     portrait set is generated as profile-480 / profile-800 / profile-1200
+     and the srcset entry that actually loads depends on the viewport. */
+  const isHeroPortrait = (i) => /profile-\d+\.(webp|jpg|png)/.test(i.src);
+  const belowFold = dom.imgs.filter(i => i.loading !== 'lazy' && !isHeroPortrait(i));
   check('non-critical images are lazy-loaded',
     belowFold.every(i => i.loading === 'lazy'),
     belowFold.map(i => i.src).join(', '));
-  const profile = dom.imgs.filter(i => /profile/.test(i.src));
+  const profile = dom.imgs.filter(isHeroPortrait);
   check('the hero portrait is not lazy-loaded', profile.every(i => i.loading !== 'lazy'),
     profile.map(i => i.src + ':' + i.loading).join(', '));
 

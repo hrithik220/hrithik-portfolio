@@ -16,7 +16,12 @@
 }
 .hero__grid {
   position: relative; z-index: 1;
-  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, .85fr);
+  /* The copy column is sized so the heading's longest phrase, "Software
+     Engineer.", stays on one line at the largest type size. Measured at
+     102px, the phrase is about 700px wide; a 650px column wrapped it
+     onto two lines, which read as "Hrithik" over "Software / Engineer."
+     and left the italic phrase broken across the line. */
+  display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, .8fr);
   gap: clamp(2.5rem, 1rem + 5vw, 5.5rem); align-items: center;
 }
 
@@ -32,10 +37,34 @@
     gap: clamp(2rem, 1rem + 4vw, 3.5rem);
     align-items: start;
   }
+  /* The proof band is the third child of the grid, and it spans both
+     columns with `grid-column: 1 / -1`, so on a single-column grid it
+     lands in the first row — above the name. That puts four statistics
+     in front of a visitor who has not yet been told whose page this
+     is.
+
+     The copy and the portrait are given explicit orders in styles.css,
+     but the proof band never got one, so it kept the default of zero
+     and came first. Giving it order 3 puts it last on a phone, where
+     it reads as the summary under the introduction, and leaves the
+     desktop layout — where the band is a full-width row under the two
+     columns — exactly as it was. */
+  .proof { order: 3; }
 }
 
 .hero__title {
-  font-size: clamp(2.6rem, 1.3rem + 6.4vw, 6.4rem);
+  /* The upper bound is 5.9rem rather than 6.4rem.
+
+     At 6.4rem the phrase "Software Engineer." is about 700px wide, and
+     the copy column is 700px, so it sat exactly on the boundary and
+     wrapped on any viewport wide enough to reach the maximum — 1440px
+     and above. The heading looked largest precisely where it stopped
+     fitting.
+
+     At 5.9rem the phrase is about 645px, which leaves room inside the
+     column at every width from 1180px up, and the heading is still by
+     far the largest type on the page. */
+  font-size: clamp(2.6rem, 1.3rem + 6vw, 5.9rem);
   line-height: .97;
   letter-spacing: -.042em;
   margin-bottom: var(--s-5);
@@ -51,13 +80,43 @@
   text-transform: uppercase;
   margin-bottom: var(--s-5);
 }
-.hero__bio { max-width: 54ch; margin-bottom: var(--s-6); }
+/* A `ch` width is measured from the `0` glyph, and the fallback's zero
+   is wider than Inter's. The paragraph would then wrap to a different
+   number of lines depending on which face was painting, and the hero
+   would change height when the font swapped in.
+
+   32.5rem is the narrowest width at which the fallback and Inter both
+   break the biography into the same number of lines. Below it the
+   fallback fits four lines and Inter needs five. */
+.hero__bio { max-width: 32.5rem; margin-bottom: var(--s-6); }
+
+/* Below 460px the column is narrower than the desktop width above, and the
+   fallback and Inter break the biography into a different number of lines
+   there too. 21.25rem is a width at which both faces agree at every phone
+   width, so the hero keeps its height when the font swaps in. */
+@media (max-width: 460px) {
+  .hero__bio { max-width: 21.25rem; }
+}
 .hero__cta { gap: .7rem; margin-bottom: var(--s-6); }
 .socials { gap: .5rem; }
 
 /* --- The proof band under the hero ---------------------------------------
    Four numbers that state the scope of the work. They count up when they
-   enter the viewport, using the existing motion engine. */
+   enter the viewport, using the existing motion engine.
+
+   The band spans both hero columns. It used to sit inside the copy
+   column only, because it is the third child of a two-column grid and a
+   third child lands in the first column by default. At 1440px that left
+   each of the four cells 139px wide, and after the divider padding, the
+   labels had 108px to work with — so "Cardiac MRI series in the thesis
+   model" ran to three lines and "Best test accuracy on cardiac
+   classification" to four.
+
+   That was also the last remaining source of layout shift on the font
+   swap: the two long labels each needed one more line in the fallback
+   face than in Inter, so the hero grew by 18px and everything below it
+   moved. Spanning the full width gives each label a real measure, and
+   the two fonts then agree on the line count. */
 .proof {
   margin-top: clamp(3rem, 2rem + 4vw, 5rem);
   padding-top: clamp(1.6rem, 1rem + 2vw, 2.5rem);
@@ -65,6 +124,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(1rem, .5rem + 1.6vw, 2rem);
+  grid-column: 1 / -1;
 }
 .proof__item { position: relative; }
 .proof__item + .proof__item { padding-left: clamp(1rem, .5rem + 1.6vw, 2rem); }
@@ -87,7 +147,20 @@
   font-size: var(--t-xs);
   line-height: 1.45;
   color: var(--ink-3);
-  max-width: 20ch;
+  /* A fixed rem width, never a `ch` width.
+     A `ch` width is measured from the `0` glyph, and the fallback's zero
+     is 7px wide against Inter's 6.234px, so a `ch` width would let the
+     label wrap to a different number of lines depending on which face
+     was painting — and the hero would change height when the font
+     swapped in.
+
+     11rem was measured, not guessed. The two long labels were rendering
+     on three lines in the fallback against two in Inter, which moved the
+     hero by 18px on every font swap. Measured across the label width,
+     both faces agree on the line count from 8.75rem to 13.1rem, and
+     disagree on either side of it. 11rem sits in the middle of that
+     band, with about a quarter of the band to spare on each side. */
+  max-width: 11rem;
 }
 @media (max-width: 760px) {
   .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 1rem; }
@@ -107,17 +180,27 @@
   border: 1px solid var(--rule);
 }
 .portrait::after {
-  /* A warm wash in the lower third, so the portrait sits in the page
-     rather than floating above it. */
+  /* A wash in the lower third, so the portrait sits in the page rather
+     than floating above it. It reaches full opacity where the caption
+     sits, because the caption is drawn over it. */
   content: '';
   position: absolute; inset: auto 0 0; height: 38%;
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--canvas) 55%, transparent));
+  background: linear-gradient(180deg, transparent, var(--canvas) 92%);
   pointer-events: none;
 }
 .portrait__caption {
+  /* The caption is overlaid on the photograph, so it carries its own
+     scrim. Without one the text sat directly on the photo and measured
+     2.08:1 against the pale part of the portrait in the light theme,
+     which is below the AA floor of 4.5:1. The scrim is the canvas colour
+     at 88%, which puts the text against a near-solid surface in both
+     themes while still reading as part of the image. */
   position: absolute; inset: auto 0 0; z-index: 2;
   display: flex; justify-content: space-between; gap: 1rem;
-  padding: 1rem 1.1rem;
+  padding: .85rem 1.05rem;
+  background: color-mix(in srgb, var(--canvas) 88%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   font-family: var(--mono); font-size: .7rem;
   letter-spacing: .04em; color: var(--ink-2);
 }
@@ -159,12 +242,17 @@
   margin-bottom: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
 }
 .section-head > div:first-child { min-width: 12rem; }
-.section-head__title { max-width: 22ch; }
+/* A `ch` width is measured from the `0` glyph, and the fallback's zero
+   is wider than Newsreader's. The heading would then wrap to a different
+   number of lines depending on which face was painting, and the section
+   would reflow when the font swapped in. 31.35rem is the width Newsreader
+   resolves 22ch to. */
+.section-head__title { max-width: 31.35rem; }
 .section-head__note {
   font-size: var(--t-sm);
   line-height: 1.65;
   color: var(--ink-2);
-  max-width: 44ch;
+  max-width: 19.25rem;
   padding-bottom: .35rem;
 }
 @media (max-width: 860px) {
@@ -221,8 +309,158 @@
   font-size: .68rem; color: var(--ink-4); font-family: var(--mono);
 }
 
+/* ---------- Restored proficiency bars and subject chips --------------------
+   These two blocks are the owner's own original content: eleven technical
+   skills with their self-assessed percentages, and the academic subjects
+   grouped under three headings. The markup was restored from the owner's
+   site, but no stylesheet ever carried rules for these class names, so the
+   whole area rendered as unstyled inline text — "HTML & CSS88%" on one line,
+   and every subject running together with no space between them.
+
+   The bars are two-column rows: the label on the left, the percentage on the
+   right, and the track below. The fill is a plain child element whose width
+   is set by JavaScript from the `data-w` attribute; without JavaScript the
+   fill simply stays at zero width, and the number beside the label still
+   carries the value, so the section is fully readable either way.
+
+   The subjects are chips. Each one is its own element in a flex row with a
+   real gap between them, so "Calculus I & II" and "Linear Algebra" can no
+   longer run into each other. */
+.skills-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(1.4rem, 1rem + 1.6vw, 2.2rem);
+  align-items: start;
+  margin-bottom: var(--s-6);
+}
+@media (max-width: 900px) {
+  .skills-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.skills-panel {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.2rem, .9rem + 1vw, 1.8rem);
+  min-width: 0;
+}
+.skills-panel__label {
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 var(--s-4);
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* ---------- The bars ----------------------------------------------------- */
+.bars {
+  display: grid;
+  gap: .95rem;
+}
+/* The markup order is label, track, percentage:
+     <span>label</span><i><em data-w="88"></em></i><span>88%</span>
+   The label and the percentage share the first row; the track spans the
+   second. The track is the second child, so it is placed explicitly. */
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .3rem .9rem;
+}
+.bar > span:first-child {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: var(--t-sm);
+  color: var(--ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bar > span:last-child {
+  grid-column: 2;
+  grid-row: 1;
+  font-family: var(--mono);
+  font-size: .74rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  justify-self: end;
+}
+.bar > i {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  overflow: hidden;
+}
+.bar > i > em {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width .9s var(--ease-out);
+}
+/* Once the width has been applied, the fill no longer needs to animate — it
+   is already at its final value. */
+.bar.is-filled > i > em { transition: none; }
+
+/* Without JavaScript the percentage is still shown, but the track would be
+   an empty pill, which reads as a broken control rather than a bar. The
+   track is hidden so the row reads as a plain labelled figure. */
+.no-js .bar > i { display: none; }
+
+/* ---------- The subject chips -------------------------------------------- */
+.subjects {
+  display: grid;
+  gap: var(--s-4);
+}
+.subjects__group { min-width: 0; }
+.subjects__cat {
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 .6rem;
+}
+.subjects__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .45rem;
+}
+.subjects__items > span {
+  display: inline-flex;
+  align-items: center;
+  font-size: .84rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+  padding: .3rem .58rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Contact -------------------------------------------------------
-   The closing panel gets a strong accent field and a clear action. */
+   The closing panel gets a strong accent field and a clear action.
+   Layout note — this panel was previously a two-column grid *inside* a
+   two-column grid: the panel split 1fr / 1fr, and the right half then
+   split again into a contact list and the form. Each of those inner
+   columns was half of half of the panel, which at a 1440px viewport left
+   the contact list 160px wide and the form 216px wide.
+   A 216px form column is unusable — its inputs are about 180px across —
+   and a 160px column forces "Open for collaboration" onto three lines.
+   It also meant every string in the panel sat right on a line-break
+   boundary, so the text rewrapped whenever the web font swapped in.
+   The panel is now a single column. The intro block sits on top and the
+   contact details and the form sit side by side beneath it, each with
+   a comfortable measure. The decorative accent field is unchanged. */
 .contact__panel {
   position: relative;
   overflow: hidden;
@@ -231,7 +469,7 @@
   background: var(--surface);
   padding: clamp(1.8rem, 1.2rem + 3vw, 4rem);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(2rem, 1.2rem + 3vw, 4rem);
   align-items: start;
 }
@@ -244,10 +482,13 @@
   pointer-events: none;
 }
 .contact__panel > * { position: relative; z-index: 1; }
-/* Inner column keeps the original contact-list / form split. */
+/* The inner grid splits the contact details from the form. Both columns
+   now get a real measure: the details never fall below 260px and the
+   form never below 320px, so neither one is forced to wrap awkwardly
+   and neither one reflows when the web font swaps in. */
 .contact-grid__inner {
   display: grid;
-  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(260px, .8fr) minmax(320px, 1.2fr);
   gap: clamp(2rem, 1rem + 4vw, 4.5rem);
   align-items: start;
 }
@@ -266,7 +507,12 @@
   font-size: var(--t-lead);
   line-height: 1.58;
   color: var(--ink-2);
-  max-width: 40ch;
+  /* A comfortable measure of roughly 68 characters. This used to be
+     23.59rem (377px), which was tuned for the old two-column panel where
+     this column was only half the panel wide. The panel is now a single
+     column, so the lede has the full width to work with and 377px left
+     it on four short lines. */
+  max-width: 34rem;
   margin-bottom: var(--s-6);
 }
 @media (max-width: 900px) {

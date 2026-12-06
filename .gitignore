@@ -6,7 +6,37 @@ shots/
 .dev-tools/shots/
 .dev-tools/index.pre-showcase.bak
 .dev-tools/showcase-block.html
+.dev-tools/*-out.txt
+.dev-tools/verify-run.txt
+.dev-tools/verify-full.txt
+.dev-tools/server.err
+.dev-tools/trace*.json
 .vercel/
+
+# Scratch diagnostic scripts
+#
+# These were written to answer one question each, while the site was
+# being built. They are kept locally, out of the repository, because they
+# document how a measurement was taken — but they are not part of the
+# site and not part of its verification suite.
+.dev-tools/tmp-*.js
+.dev-tools/diag-*.js
+.dev-tools/peek-artifact.js
+.dev-tools/extract-attachments.js
+
+# Font build backups
+.dev-tools/fonts-backup/
+
+# Original source images
+#
+# These are the full-resolution PNGs the image pipeline starts from. The
+# site ships the generated WebP files in assets/images, so the originals
+# are kept locally and out of the repository.
+assets/source/
+
+# Verification logs
+verify-final.txt
+verify-*.txt
 
 # Logs
 *.log
