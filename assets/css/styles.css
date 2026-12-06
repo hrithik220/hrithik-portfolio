@@ -203,6 +203,14 @@
   --ink-3:       #616876;
   --ink-4:       #666d7b;
 
+  /* Text on a white plate.
+     The academic figures are printed on white and keep that background in
+     both themes, so anything sitting on one of them cannot use the
+     theme's muted grey: in the dark theme that grey is light, and light
+     grey on white does not reach the 4.5:1 contrast ratio. This token
+     is the same in both themes, because the background it sits on is. */
+  --ink-on-white: #5b6270;
+
   /* Hairlines & fills */
   --rule:        rgba(20, 22, 26, .10);
   --rule-strong: rgba(20, 22, 26, .18);
@@ -328,6 +336,11 @@ html[data-theme='dark'] {
   --ink-2:       #b8bec9;
   --ink-3:       #868e9c;
   --ink-4:       #808897;
+
+  /* Unchanged from the light theme on purpose: the academic figures keep
+     a white background in the dark theme too, so the text on them has to
+     stay the same dark grey in both. */
+  --ink-on-white: #5b6270;
 
   --rule:        rgba(255, 255, 255, .10);
   --rule-strong: rgba(255, 255, 255, .19);
@@ -1028,7 +1041,9 @@ body[data-drawer-open='true'] { overflow: hidden; }
   font-size: .68rem;
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  /* The hint sits on the white figure plate, so it uses the colour that
+     is readable on white rather than the theme's muted grey. */
+  color: var(--ink-on-white);
 }
 .case__hint span { position: relative; padding-left: 1.1rem; }
 /* A small magnifier, drawn rather than shipped as an asset. */

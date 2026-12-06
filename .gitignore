@@ -37,6 +37,8 @@ assets/source/
 # Verification logs
 verify-final.txt
 verify-*.txt
+live-check.txt
+.dev-tools/lighthouse-*.json
 
 # Logs
 *.log

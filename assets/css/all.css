@@ -106,6 +106,10 @@
   --ink-3:       #616876;
   --ink-4:       #666d7b;
 
+  
+
+  --ink-on-white: #5b6270;
+
    
   --rule:        rgba(20, 22, 26, .10);
   --rule-strong: rgba(20, 22, 26, .18);
@@ -202,6 +206,10 @@ html[data-theme='dark'] {
   --ink-2:       #b8bec9;
   --ink-3:       #868e9c;
   --ink-4:       #808897;
+
+  
+
+  --ink-on-white: #5b6270;
 
   --rule:        rgba(255, 255, 255, .10);
   --rule-strong: rgba(255, 255, 255, .19);
@@ -789,7 +797,9 @@ body[data-drawer-open='true'] { overflow: hidden; }
   font-size: .68rem;
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  
+
+  color: var(--ink-on-white);
 }
 .case__hint span { position: relative; padding-left: 1.1rem; }
  
