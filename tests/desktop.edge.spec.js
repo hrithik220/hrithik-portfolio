@@ -178,4 +178,53 @@ test.describe('the desktop in Edge', () => {
   test('there are no console errors', async ({ page }) => {
     expect(page.consoleErrors).toEqual([]);
   });
+
+  test('scrolling the page raises no console errors', async ({ page }) => {
+    /* The scroll handlers are the part of the script that runs without
+     * being asked for, so they are the part that can be broken without
+     * anything on the page looking wrong.
+     *
+     * A handler that threw on every scroll — as one did, when it read a
+     * variable that was local to a different function — put an error in
+     * the console of the live site and nothing else. The page looked
+     * right and every other check passed, so only a check that scrolls
+     * the page and then reads the console finds it. */
+    await page.evaluate(async () => {
+      const height = document.documentElement.scrollHeight;
+      for (let y = 0; y < height; y += 200) {
+        window.scrollTo(0, y);
+        await new Promise((r) => requestAnimationFrame(r));
+      }
+      window.scrollTo(0, 0);
+    });
+    await page.waitForTimeout(600);
+
+    expect(page.consoleErrors).toEqual([]);
+  });
+
+  test('the carousel does not raise console errors while it is worked', async ({ page }) => {
+    const stage = page.locator('#carouselStage');
+    await stage.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+
+    /* Every arrow and every dot is used, so every handler in the
+     * carousel runs at least once.
+     *
+     * The dots are created by the carousel script as .carousel__dot
+     * buttons inside #carouselDots; there is no data-carousel-dot
+     * attribute in the markup. */
+    const dots = page.locator('#carouselDots .carousel__dot');
+    const dotCount = await dots.count();
+    expect(dotCount).toBeGreaterThan(0);
+    for (let i = 0; i < dotCount; i++) {
+      await dots.nth(i).click();
+      await page.waitForTimeout(250);
+    }
+    await page.locator('[data-carousel-next]').click();
+    await page.waitForTimeout(300);
+    await page.locator('[data-carousel-prev]').click();
+    await page.waitForTimeout(300);
+
+    expect(page.consoleErrors).toEqual([]);
+  });
 });

@@ -465,7 +465,18 @@
       scrollTicking2 = true;
       requestAnimationFrame(function () {
         scrollTicking2 = false;
-        if (!flow) return;
+        /* The active index only follows the scroll position on the
+         * scrolling deck. On the 3D deck the cards are placed by
+         * transform and the stage does not scroll, so there is no
+         * position to read.
+         *
+         * The mode is read from the media query itself, which is what
+         * the rest of this file uses. The variable `flow` that this
+         * used to refer to was local to writeState, and was not in
+         * scope here — so the handler threw "flow is not defined" on
+         * every scroll, which put an error in the console of the live
+         * site. */
+        if (!flowQuery.matches) return;
         var mid = stage.scrollLeft + stage.clientWidth / 2;
         var best = 0;
         var bestDist = Infinity;
