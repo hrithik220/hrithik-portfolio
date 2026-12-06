@@ -269,21 +269,22 @@
   font-size: .9rem;
   line-height: 1.6;
   color: var(--ink-2);
-  /* The description sits in a fixed-height slot so every card in the
-     deck is the same size and the deck never changes size as the active
-     card changes.
+  /* The description is shown in full.
 
-     The slot uses a plain overflow box rather than `-webkit-line-clamp`.
-     A clamped box reports the height of the *unclamped* text to
-     `getBoundingClientRect`, so an automated layout check sees the
-     description running into the buttons below it even though it is
-     visually clipped. A fixed-height box reports what is really there. */
-  height: 4.8rem;
-  overflow: hidden;
-  /* The fade tells the reader the text continues, rather than cutting
-     it off mid-word without warning. */
-  mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+     It used to sit in a fixed-height slot with a fade at the bottom, so
+     that every card in the deck was the same size. That is a fair
+     thing to want for a deck of cards and a bad thing to want for
+     text: the longest descriptions were cut off mid-sentence, with
+     the buttons crowded up against the cut. On a phone the slot was
+     shorter still, so a description like "A tool that converts typed
+     text into a ..." simply stopped there.
+
+     A card is a better place for a full sentence than a fixed slot is.
+     The description now takes the room it needs, and the card grows to
+     fit it. The deck keeps its own rhythm because every card in it is
+     the same width and the buttons sit on the same line at the bottom
+     of each card, whatever the description above them is doing. */
+  min-height: 0;
 }
 .pcard__foot {
   margin-top: auto;
@@ -461,7 +462,10 @@
     aspect-ratio: 16 / 10;
   }
   .carousel__card { width: min(22rem, 82vw); }
-  .pcard__text { height: 3.8rem; }
+  /* The description keeps its full height on a phone too. It used to
+     be cut to a fixed 3.8rem here, which on a narrow screen is about
+     two lines, so most of the descriptions were unreadable. */
+  .pcard__text { min-height: 0; }
 }
 
 /* ---------- Reduced motion ----------

@@ -39,12 +39,12 @@
    All four files are variable fonts trimmed to the weight ranges this
    site actually uses, latin subset only. They are also subset to the
    133 characters the page renders and instanced to a single optical
-   size, which together take them from 137 KB to 43 KB:
+   size, which together take them from 383 KB to 94 KB:
 
-       newsreader-var-latin.woff2           6.7 KB   roman, wght 400..500
+       newsreader-var-latin.woff2           23.1 KB   roman, wght 400..500
        newsreader-var-italic-latin.woff2   14.3 KB   italic, static
-       inter-var-latin.woff2               21.5 KB   wght 400..600
-       jetbrains-mono-var-latin.woff2       0.8 KB   wght 400..600
+       inter-var-latin.woff2               32.8 KB   wght 400..600
+       jetbrains-mono-var-latin.woff2      23.3 KB   wght 400..600
 
    Inter and JetBrains Mono cover three weights each from one file.
 
@@ -54,25 +54,37 @@
    letter to serve a handful of display sizes. The display type renders
    at 41 to 74 pixels, and 72 is the top of Newsreader's range, where the
    face carries its display cut — fine details in the letterforms stay
-   open at hero sizes instead of closing up. The italic face has no
-   weight axis at all, so pinning the optical size is what turns it from
-   a variable font into a static one and accounts for most of its
-   reduction, from 61.8 KB to 14.3 KB.
-
-   The roman Newsreader is the one face that keeps all of its glyphs.
-   Removing glyphs from it produces a file the browser refuses to load —
-   it fails in every output format and at every axis combination, so it
-   is the glyph removal itself and not the instancing. The symptom is
-   quiet: the page still renders, in the fallback serif, and nothing
-   reports an error. Instancing the axes while keeping the glyphs gives
-   a valid 7 KB file instead of 26.6 KB, because the weight and optical
-   size axes were what carried the weight.
+   open at hero sizes instead of closing up. The italic face is
+   declared at one weight in this file, so its weight axis is pinned to
+   that weight as well, which is what turns it from a variable font into
+   a static one and accounts for most of its reduction, from 143 KB to
+   14 KB.
 
    The subsetting is reproducible: `.dev-tools/subset-fonts.js` reads the
    pristine files from `.dev-tools/fonts-backup` and rewrites the shipped
    ones, so it can be re-run at any time and always produces the same
-   result. It also checks each output by decompressing it and confirming
-   the outlines are there, and refuses to write a file that fails. */
+   result.
+
+   It also refuses to write a file that is not right, and the checks it
+   makes are the ones that would have caught the bug that was here
+   before. The JetBrains Mono file this script produced once contained a
+   single letter. It was a valid WOFF2 with a `glyf` table in it, the
+   browser reported the face as loaded, and every character except the
+   capital "A" was quietly drawn from the next family in the stack — so
+   one letter on the page was a visibly different size from every other
+   letter around it. The old validation confirmed the file had a
+   signature, a table count and some outlines, all of which a
+   three-character font satisfies. It never asked whether the file still
+   held the characters the page needs.
+
+   So each output is now decompressed and asked two questions: does it
+   still map every character the page renders, and is a monospaced face
+   still monospaced? A file that fails either is refused and the
+   shipped file is left alone. The same two questions are asked again by
+   `.dev-tools/verify-font-tables.js`, which reads the shipped files
+   without a browser, and by `.dev-tools/verify-font-substitution.js`,
+   which measures the rendered page and would notice a character drawn
+   by the wrong face. */
 
 @font-face {
   font-family: 'Newsreader';
@@ -693,13 +705,6 @@ body[data-drawer-open='true'] { overflow: hidden; }
      loads later and is the file that owns the hero's composition. */
   display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, .85fr);
   gap: clamp(2rem, 1rem + 4vw, 4.5rem); align-items: start;
-}
-.hero__status {
-  display: inline-flex; align-items: center; gap: .55rem;
-  font-size: var(--t-xs); font-weight: 500; color: var(--ink-2);
-  border: 1px solid var(--rule); border-radius: 999px;
-  padding: .34rem .85rem .34rem .7rem; background: var(--surface);
-  margin-bottom: var(--s-5);
 }
 .status-dot {
   width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex-shrink: 0;
@@ -1490,8 +1495,11 @@ html[data-theme='dark'] .form__msg.err { color: #ff8f8f; }
   transition-delay: calc(var(--i, 0) * var(--stagger-hero));
 }
 /* A masked headline animates its own lines. If it were also a stagger child
-   it would be translated twice, so it opts out of the container transition. */
-[data-reveal] > [data-lines] {
+   it would be translated twice, so it opts out of the container transition.
+   The hero's headline sits inside a wrapper with the role, so the opt-out
+   has to reach one level deeper there. */
+[data-reveal] > [data-lines],
+.hero__head > [data-lines] {
   opacity: 1;
   transform: none;
   transition: none;
@@ -1572,8 +1580,15 @@ html[data-theme='dark'] .form__msg.err { color: #ff8f8f; }
 
 /* ---------- Back to top ---------- */
 .to-top {
-  position: fixed; right: clamp(1rem, 2.5vw, 2rem); bottom: clamp(1rem, 2.5vw, 2rem);
-  width: 42px; height: 42px; border-radius: var(--radius);
+  position: fixed;
+  /* The safe-area insets are what keep the button clear of the home
+     indicator on an iPhone and of the navigation bar on an Android
+     phone. Without them the button sits over the system chrome, and
+     in a browser that draws its own bar it overlaps the page content
+     underneath it. */
+  right: max(clamp(1rem, 2.5vw, 2rem), env(safe-area-inset-right));
+  bottom: max(clamp(1rem, 2.5vw, 2rem), env(safe-area-inset-bottom));
+  width: 38px; height: 38px; border-radius: var(--radius);
   display: grid; place-items: center; z-index: 40;
   background: var(--ink); color: var(--canvas); border: 1px solid var(--ink);
   opacity: 0; visibility: hidden; transform: translateY(8px);
@@ -1581,7 +1596,16 @@ html[data-theme='dark'] .form__msg.err { color: #ff8f8f; }
 }
 .to-top[data-show='true'] { opacity: 1; visibility: visible; transform: none; }
 .to-top:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.to-top svg { width: 17px; height: 17px; stroke: currentColor; fill: none; }
+.to-top svg { width: 16px; height: 16px; stroke: currentColor; fill: none; }
+
+/* On a phone the button has nowhere to go that is not over the
+   content. The page is not long enough on a phone for a back-to-top
+   button to earn its place either: the navigation at the top of the
+   screen does the same job, and it is already open. So it is hidden
+   there, and the page gets the room back. */
+@media (max-width: 700px) {
+  .to-top { display: none; }
+}
 
 /* ---------- Print ---------- */
 @media print {

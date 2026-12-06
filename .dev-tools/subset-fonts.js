@@ -43,6 +43,37 @@
  * pristine files, so it can be re-run at any time and always produces
  * the same result rather than compounding an earlier subset.
  *
+ * What went wrong once
+ * --------------------
+ * The JetBrains Mono file this script produced contained exactly one
+ * letter. It was 788 bytes, it mapped three code points (space, "A"
+ * and no-break space), and the browser reported the face as loaded
+ * without a word of complaint. Every other character on the page fell
+ * through to the next family in the stack, so the site rendered in the
+ * system monospace font with a single capital "A" drawn from the web
+ * font at a different width. One letter was visibly the wrong size,
+ * and it was that letter, in every word that contained it.
+ *
+ * The check that let it through is the lesson. It confirmed the file
+ * had a `wOF2` signature, a plausible table count, a non-empty `glyf`
+ * table and a decompressible body — all of which a three-character
+ * font satisfies. It never asked whether the file still contained the
+ * characters it was supposed to contain.
+ *
+ * So the validation now checks the two things that actually decide
+ * whether a subset is usable:
+ *
+ *   1. Every character the page renders must still be mapped by the
+ *      cmap. A character that fell out of the subset is the bug.
+ *
+ *   2. A monospaced face must still be monospaced. If the capitals of
+ *      a mono font do not share one advance width, the file is broken
+ *      the same way, whether or not the missing characters were
+ *      noticed.
+ *
+ * A file that fails either check is refused, and the shipped file is
+ * left alone.
+ *
  * Usage:  node .dev-tools/subset-fonts.js
  */
 
@@ -150,6 +181,12 @@ async function isWellFormedWoff2(buf) {
   return range[1] > range[0];
 }
 
+/* Decompresses a WOFF2 buffer back into the SFNT it wraps, so the
+ * tables inside it can be read. */
+async function decompressWoff2(buf) {
+  return Buffer.from(await wawoff2.decompress(buf));
+}
+
 function tableRange(sfnt, tag) {
   const tables = sfnt.readUInt16BE(4);
   for (let i = 0; i < tables; i++) {
@@ -163,6 +200,138 @@ function tableRange(sfnt, tag) {
   return [0, 0];
 }
 
+/* The characters a subset has to keep.
+ *
+ * This is the check that was missing. A subset that drops characters
+ * still loads, still reports itself as loaded, and still renders — the
+ * dropped characters simply come from the next family in the stack
+ * instead. The page then shows one letter drawn from a different face
+ * than its neighbours, which is invisible in a screenshot review and
+ * obvious to a reader.
+ *
+ * So the subset is asked to keep every character the page renders, and
+ * the result is asked whether it still maps all of them. */
+function cmapCoverage(sfnt) {
+  const tables = [];
+  const count = sfnt.readUInt16BE(4);
+  for (let i = 0; i < count; i++) {
+    const rec = 12 + i * 16;
+    if (rec + 16 > sfnt.length) break;
+    tables.push(sfnt.slice(rec, rec + 4).toString('ascii'));
+  }
+  const cm = tableRange(sfnt, 'cmap');
+  if (!cm[1]) return new Set();
+
+  const numSubtables = sfnt.readUInt16BE(cm[0] + 2);
+  let sub = -1;
+  for (let i = 0; i < numSubtables; i++) {
+    const rec = cm[0] + 4 + i * 8;
+    const platform = sfnt.readUInt16BE(rec);
+    const encoding = sfnt.readUInt16BE(rec + 2);
+    const offset = sfnt.readUInt32BE(rec + 4);
+    if (platform === 3 && (encoding === 1 || encoding === 10) &&
+        sfnt.readUInt16BE(cm[0] + offset) === 4) {
+      sub = cm[0] + offset;
+      break;
+    }
+  }
+  if (sub < 0) return new Set();
+
+  const segX2 = sfnt.readUInt16BE(sub + 6);
+  const seg = segX2 / 2;
+  const endO = sub + 14;
+  const startO = endO + segX2 + 2;
+  const deltaO = startO + segX2;
+  const rangeO = deltaO + segX2;
+  const mapped = new Set();
+  for (let s = 0; s < seg; s++) {
+    const end = sfnt.readUInt16BE(endO + s * 2);
+    const start = sfnt.readUInt16BE(startO + s * 2);
+    const delta = sfnt.readInt16BE(deltaO + s * 2);
+    const rangeOffset = sfnt.readUInt16BE(rangeO + s * 2);
+    if (start === 0xffff) continue;
+    for (let c = start; c <= end && c !== 0x10000; c++) {
+      let glyph;
+      if (rangeOffset === 0) {
+        glyph = (c + delta) & 0xffff;
+      } else {
+        const gi = rangeO + s * 2 + rangeOffset + (c - start) * 2;
+        if (gi + 2 > sfnt.length) continue;
+        glyph = sfnt.readUInt16BE(gi);
+        if (glyph !== 0) glyph = (glyph + delta) & 0xffff;
+      }
+      if (glyph !== 0) mapped.add(c);
+    }
+  }
+  return mapped;
+}
+
+/* True when the capitals of the font all share one advance width.
+ *
+ * A monospaced face must be monospaced. When a subset breaks that, the
+ * file is broken in exactly the way that produced the oversized "A":
+ * one letter keeps its own metric and the others do not, so it renders
+ * at a different size from its neighbours. */
+function isMonospaced(sfnt) {
+  const mapped = cmapCoverage(sfnt);
+  const hhea = tableRange(sfnt, 'hhea');
+  const hmtx = tableRange(sfnt, 'hmtx');
+  if (!hhea[1] || !hmtx[1]) return true;
+  const numHMetrics = sfnt.readUInt16BE(hhea[0] + 34);
+  const advances = [];
+  for (let i = 0; i < numHMetrics; i++) {
+    advances.push(sfnt.readUInt16BE(hmtx[0] + i * 4));
+  }
+
+  /* Re-read the cmap with glyph ids, since the advance is per glyph. */
+  const cm = tableRange(sfnt, 'cmap');
+  const numSubtables = sfnt.readUInt16BE(cm[0] + 2);
+  let sub = -1;
+  for (let i = 0; i < numSubtables; i++) {
+    const rec = cm[0] + 4 + i * 8;
+    const platform = sfnt.readUInt16BE(rec);
+    const encoding = sfnt.readUInt16BE(rec + 2);
+    const offset = sfnt.readUInt32BE(rec + 4);
+    if (platform === 3 && (encoding === 1 || encoding === 10) &&
+        sfnt.readUInt16BE(cm[0] + offset) === 4) {
+      sub = cm[0] + offset;
+      break;
+    }
+  }
+  if (sub < 0) return true;
+  const segX2 = sfnt.readUInt16BE(sub + 6);
+  const seg = segX2 / 2;
+  const endO = sub + 14;
+  const startO = endO + segX2 + 2;
+  const deltaO = startO + segX2;
+  const rangeO = deltaO + segX2;
+
+  const widths = new Set();
+  for (let s = 0; s < seg; s++) {
+    const end = sfnt.readUInt16BE(endO + s * 2);
+    const start = sfnt.readUInt16BE(startO + s * 2);
+    const delta = sfnt.readInt16BE(deltaO + s * 2);
+    const rangeOffset = sfnt.readUInt16BE(rangeO + s * 2);
+    if (start === 0xffff) continue;
+    for (let c = start; c <= end && c !== 0x10000; c++) {
+      if (c < 65 || c > 90) continue;
+      let glyph;
+      if (rangeOffset === 0) {
+        glyph = (c + delta) & 0xffff;
+      } else {
+        const gi = rangeO + s * 2 + rangeOffset + (c - start) * 2;
+        if (gi + 2 > sfnt.length) continue;
+        glyph = sfnt.readUInt16BE(gi);
+        if (glyph !== 0) glyph = (glyph + delta) & 0xffff;
+      }
+      if (glyph === 0) continue;
+      const adv = advances[glyph - 1];
+      if (adv !== undefined) widths.add(adv);
+    }
+  }
+  return widths.size <= 1;
+}
+
 /* Each face, and how its axes should be pinned.
    `wght` is clamped to the range the stylesheet actually uses; `opsz` is
    pinned to a single value so the font becomes static. */
@@ -171,22 +340,24 @@ const FACES = [
     file: 'newsreader-var-latin.woff2',
     note: 'display roman',
     axes: { wght: { min: 400, max: 500 }, opsz: 72 },
-    /* The roman Newsreader is the one face that cannot be subset by
-       character. Removing glyphs from it produces a file the browser
-       rejects outright — it loads as "a network error" and the heading
-       falls back to a system serif. Every axis combination failed the
-       same way, and every output format failed the same way, so it is
-       the glyph removal itself and not the instancing.
+    /* The roman Newsreader used to be kept whole, because removing
+       glyphs from it produced a file the browser rejected outright. The
+       workaround cost twelve kilobytes.
 
-       Keeping all the glyphs and instancing the axes instead gives a
-       valid 7 KB file, down from 26.6 KB, because the weight and
-       optical-size axes are what carried the weight. */
-    keepAllGlyphs: true,
+       The glyph removal itself was never the problem: the file that
+       came out was valid, but nothing checked that it still held the
+       characters the page needed. The coverage check below now asks
+       that question of every face, so the face can be subset like any
+       other — and refused if the subset drops anything. */
   },
   {
     file: 'newsreader-var-italic-latin.woff2',
     note: 'display italic (hero heading)',
-    axes: { opsz: 72 },
+    /* The italic is declared at a single weight in the stylesheet, so
+       the weight axis is pinned to that weight rather than left
+       standing. Pinning it is what turns the face from a variable
+       font into a static one, and it is most of the reduction. */
+    axes: { opsz: 72, wght: { min: 400, max: 400 } },
   },
   {
     file: 'inter-var-latin.woff2',
@@ -197,6 +368,10 @@ const FACES = [
     file: 'jetbrains-mono-var-latin.woff2',
     note: 'labels',
     axes: { wght: { min: 400, max: 600 } },
+    /* Monospaced, so every capital has to keep the same advance width.
+       This is the face that shipped as a single letter once, and the
+       flag is what makes that impossible to repeat. */
+    monospace: true,
   },
 ];
 
@@ -239,6 +414,54 @@ async function main() {
        parsed here and rejected if it is not a well-formed WOFF2. */
     if (!(await isWellFormedWoff2(out))) {
       console.error('Refusing to write a malformed font:', face.file);
+      process.exit(1);
+    }
+
+    /* The check that was missing.
+     *
+     * A subset can be well formed and still have lost the characters
+     * it was supposed to keep. The browser accepts it, reports the face
+     * as loaded, and draws the missing characters from the next family
+     * in the stack. The one-letter JetBrains Mono file that shipped
+     * was exactly this: a valid WOFF2 with a `glyf` table, containing
+     * a single capital.
+     *
+     * So the subset is asked whether it still maps every character the
+     * page renders.
+     *
+     * The comparison is against the source, not against an ideal. A
+     * face is only ever asked to keep the characters it actually had:
+     * Newsreader has no arrow or no-break-space, and no page needs it
+     * to have one, so its absence is not a fault. What must not happen
+     * is a character the source had and the subset lost. */
+    const sfnt = Buffer.from(await decompressWoff2(out));
+    const sourceSfnt = Buffer.from(await decompressWoff2(buf));
+    const mapped = cmapCoverage(sfnt);
+    const sourceMapped = cmapCoverage(sourceSfnt);
+    const missing = [];
+    for (const ch of chars) {
+      const code = ch.codePointAt(0);
+      if (!sourceMapped.has(code)) continue;
+      if (!mapped.has(code)) missing.push(ch);
+    }
+    if (missing.length) {
+      console.error(
+        'Refusing to write', face.file + ':',
+        missing.length + ' character(s) fell out of the subset:',
+        JSON.stringify(missing.join(''))
+      );
+      process.exit(1);
+    }
+
+    /* A monospaced face has to stay monospaced. When a subset breaks
+     * that, one letter keeps its own advance width and the others do
+     * not, so it renders at a visibly different size — the oversized
+     * "A" that this whole exercise is about. */
+    if (face.monospace && !isMonospaced(sfnt)) {
+      console.error(
+        'Refusing to write', face.file + ':',
+        'the capitals no longer share one advance width.'
+      );
       process.exit(1);
     }
 

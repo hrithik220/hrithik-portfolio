@@ -279,9 +279,54 @@
       if (flow) {
         var el = cards[active];
         if (el && stage.scrollTo) {
-          stage.scrollTo({ left: el.offsetLeft - (stage.clientWidth - el.clientWidth) / 2, behavior: 'smooth' });
+          scrollStageTo(el);
         }
       }
+    }
+
+    /* ---------- Moving the deck on a touch device ----------
+       The stage is a native scroll-snap track, so the browser owns the
+       gesture: the visitor swipes and the browser snaps.
+
+       The buttons have to work on that track too, and this is where
+       they used not to. The programmatic scroll asked for a smooth
+       animation, and a smooth animation on a snap container is a
+       request the browser is entitled to refuse: WebKit cancels it
+       and snaps to the nearest position instead. The deck therefore
+       moved to the wrong card, or not at all, and because the scroll
+       handler then read the real scroll position back, the active
+       index followed whatever the browser had decided. On a narrow
+       phone the tap appeared to do nothing at all.
+
+       The fix is to stop asking for an animation. The stage is
+       scrolled to the card's snap position in one step, which is what
+       the browser would have done anyway, and which the snap engine
+       accepts without argument.
+
+       The scroll handler is held off while that happens. It exists to
+       turn a visitor's swipe into an active index, and a programmatic
+       move is not a swipe: without the hold, the handler would read the
+       intermediate scroll position and set the active index to
+       whichever card it happened to pass over. */
+    var programmaticScroll = false;
+
+    function scrollStageTo(el) {
+      if (!el) return;
+      /* The card's own snap position is the centre of the stage less
+         half the card's width, measured from the card's offset. That is
+         the position the browser snaps to, so asking for it exactly
+         means the browser has nothing to correct. */
+      var left = el.offsetLeft - (stage.clientWidth - el.clientWidth) / 2;
+      var max = stage.scrollWidth - stage.clientWidth;
+      if (left < 0) left = 0;
+      if (left > max) left = max;
+      programmaticScroll = true;
+      stage.scrollTo({ left: left, behavior: 'auto' });
+      /* The hold is released on the next frame, once the scroll event
+         that this move caused has been delivered. */
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { programmaticScroll = false; });
+      });
     }
 
     /* The deck changes shape when the viewport crosses the breakpoint,
@@ -401,27 +446,38 @@
     /* ---------- Touch: the scroll position is the state ----------
        On a touch device the deck is a scroll-snap track, so the browser
        owns the gesture. The active index follows the scroll position
-       and is never set by the script while the visitor is dragging. */
-    if (touchMode) {
-      var scrollTicking2 = false;
-      stage.addEventListener('scroll', function () {
-        if (scrollTicking2) return;
-        scrollTicking2 = true;
-        requestAnimationFrame(function () {
-          scrollTicking2 = false;
-          var mid = stage.scrollLeft + stage.clientWidth / 2;
-          var best = 0;
-          var bestDist = Infinity;
-          for (var i = 0; i < cards.length; i++) {
-            var c = cards[i];
-            var centre = c.offsetLeft + c.clientWidth / 2;
-            var d = Math.abs(centre - mid);
-            if (d < bestDist) { bestDist = d; best = i; }
-          }
-          if (best !== active) { active = best; writeState(); }
-        });
-      }, { passive: true });
-    }
+       and is never set by the script while the visitor is dragging.
+
+       The listener is attached whether or not the device is a touch
+       device, because the deck changes shape when the window is
+       resized across the breakpoint: a desktop browser narrowed to a
+       phone's width becomes a scroll-snap track, and the active index
+       has to follow the scroll position there too. */
+    var scrollTicking2 = false;
+    stage.addEventListener('scroll', function () {
+      /* A move the script made is not a swipe. Without this the
+         handler would read the position mid-move, set the active
+         index to whichever card it happened to pass, and then the
+         script would scroll again to that card. The two would push
+         the deck back and forth and the buttons would look stuck. */
+      if (programmaticScroll) return;
+      if (scrollTicking2) return;
+      scrollTicking2 = true;
+      requestAnimationFrame(function () {
+        scrollTicking2 = false;
+        if (!flow) return;
+        var mid = stage.scrollLeft + stage.clientWidth / 2;
+        var best = 0;
+        var bestDist = Infinity;
+        for (var i = 0; i < cards.length; i++) {
+          var c = cards[i];
+          var centre = c.offsetLeft + c.clientWidth / 2;
+          var d = Math.abs(centre - mid);
+          if (d < bestDist) { bestDist = d; best = i; }
+        }
+        if (best !== active) { active = best; writeState(); }
+      });
+    }, { passive: true });
 
     /* The initial state is written after the first paint, not before.
 

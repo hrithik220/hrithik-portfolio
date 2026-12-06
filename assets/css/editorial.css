@@ -100,6 +100,132 @@
 .hero__cta { gap: .7rem; margin-bottom: var(--s-6); }
 .socials { gap: .5rem; }
 
+/* The name and the role share a wrapper so they can be placed together
+   beside the photograph on a phone. On a desktop the wrapper is not a
+   box at all: the copy column is one flow, and splitting the headline
+   from the role would put a gap between them that was not there
+   before. */
+.hero__head { display: contents; }
+
+/* --- The hero on a phone --------------------------------------------------
+   On a phone the hero becomes a row: the name and the role on the left,
+   the portrait on the right, and everything else below.
+
+   It used to be a single column with the portrait underneath the copy,
+   which pushed the photograph about eight hundred pixels down the page.
+   On a phone the first screen holds the name, the role and a little of
+   the biography, so the photograph was nowhere near the top of the
+   screen — and in an in-app browser, where the address bar takes a
+   slice of the viewport and there is no scroll position to start from,
+   it read as though the page had no picture in it at all.
+
+   The layout is the same idea as the desktop one, at a size a phone can
+   carry: the photograph sits in the right column at roughly a third of
+   the width, the text takes the rest, and the biography, the buttons
+   and the links span the full width underneath.
+
+   The name may wrap. The photograph may not move: it keeps its own
+   column, so the text beside it can be as long as it likes without
+   ever reaching the image. */
+@media (max-width: 700px) {
+  .hero__grid {
+    /* The copy and the portrait share the first row. The proof band
+       follows in the second, spanning both columns. */
+    grid-template-columns: minmax(0, 1fr) clamp(104px, 37vw, 160px);
+    gap: clamp(1.25rem, .6rem + 2vw, 2rem);
+    align-items: start;
+  }
+  .hero__copy {
+    /* The copy stays in the first column of the first row. The
+       biography, the buttons and the links are pulled out of it and
+       given the full width below. */
+    grid-column: 1 / 2;
+    grid-row: 1;
+    order: initial;
+    /* The copy is not a box on a phone. Its children are placed in the
+       grid directly, so the headline can sit in the first column
+       beside the photograph while the biography, the buttons and the
+       links span the full width underneath.
+
+       Without this the whole copy column was squeezed into the space
+       beside the photograph: at 360px the biography had 169 pixels to
+       wrap itself into, which made a paragraph of English text about
+       as tall as the photograph. */
+    display: contents;
+  }
+  .hero__head {
+    /* The name and the role travel together in the first column of the
+       first row, beside the photograph. */
+    grid-column: 1 / 2;
+    grid-row: 1;
+    /* On the desktop the wrapper is not a box; here it has to be one,
+       so that the name and the role stack inside the column instead of
+       each taking a cell of their own. */
+    display: block;
+  }
+  .hero__portrait {
+    grid-column: 2;
+    grid-row: 1;
+    /* The earlier stylesheet ordered the copy first on a phone. The
+       portrait now sits beside the copy, so the order has to be the
+       natural one. */
+    order: initial;
+  }
+  .portrait {
+    /* The photograph keeps the desktop frame and the 4:5 shape, at the
+       size the column allows. */
+    max-width: none;
+    width: 100%;
+    margin-inline: 0;
+    border-radius: var(--radius-lg);
+  }
+  .portrait__caption {
+    /* The caption is drawn over the photograph and is sized for the
+       narrow column further down this file. */
+    margin-top: 0;
+  }
+  .hero__title {
+    font-size: clamp(2.1rem, 1.1rem + 4.4vw, 3.1rem);
+    margin-bottom: var(--s-4);
+  }
+  .hero__role {
+    font-size: .72rem;
+    letter-spacing: .04em;
+    margin-bottom: var(--s-4);
+  }
+  /* The biography, the buttons and the links are released from the
+     copy column and given the full width of the grid, so they are not
+     squeezed into the space beside the photograph. */
+  .hero__bio,
+  .hero__cta,
+  .socials {
+    grid-column: 1 / -1;
+  }
+  .hero__bio {
+    max-width: none;
+    margin-top: clamp(1.25rem, .6rem + 2vw, 1.75rem);
+  }
+}
+
+/* Between the phone layout above and the tablet layout below there is a
+   band where the photograph would be too small to read. There the hero
+   is a single column again, with the portrait on the right of the first
+   row at a size that still shows the face. */
+@media (min-width: 701px) and (max-width: 900px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 220px);
+    gap: clamp(2rem, 1rem + 4vw, 3rem);
+  }
+  .hero__copy { grid-column: 1; grid-row: 1; }
+  .hero__portrait { grid-column: 2; grid-row: 1; }
+  .portrait { max-width: 220px; margin-inline: 0; }
+  .hero__bio,
+  .hero__cta,
+  .socials {
+    grid-column: 1 / -1;
+  }
+}
+
 /* --- The proof band under the hero ---------------------------------------
    Four numbers that state the scope of the work. They count up when they
    enter the viewport, using the existing motion engine.
@@ -203,6 +329,32 @@
   -webkit-backdrop-filter: blur(6px);
   font-family: var(--mono); font-size: .7rem;
   letter-spacing: .04em; color: var(--ink-2);
+}
+
+/* On a phone the photograph is a third of the screen wide, and the
+   caption is drawn across the bottom of it. Two labels side by side do
+   not fit there: "BRACU CSE" alone was wider than the space it had, and
+   it pushed the page five pixels past the right edge of the screen.
+
+   The caption carries the location and the university, and both are
+   stated in the biography and the contact section as well, so on the
+   narrowest screens it is dropped rather than made illegible. Above
+   that width there is room for it and it stays. */
+@media (max-width: 420px) {
+  .hero__portrait .portrait__caption { display: none; }
+}
+@media (min-width: 421px) and (max-width: 900px) {
+  .hero__portrait .portrait__caption {
+    /* One label per line. The photograph is a narrow column in this
+       range, and "Dhaka, Bangladesh" next to "BRACU CSE" across it
+       wrapped the first label onto two lines of its own. */
+    flex-direction: column;
+    gap: .1rem;
+    padding: .5rem .6rem;
+    font-size: .58rem;
+    letter-spacing: .03em;
+  }
+  .hero__portrait .portrait__caption span:last-child { font-size: .58rem; }
 }
 
 /* ---------- About ---------------------------------------------------------

@@ -236,12 +236,19 @@ const HEIGHTS = { 1920: 1080, 1440: 900, 1366: 768, 1024: 768, 768: 1024, 430: 9
       };
     });
 
-    /* The hero collapses to one column below the tablet breakpoint. A later
-       stylesheet redefining .hero__grid can silently beat a media query in
-       an earlier one, which is how the phone layout ended up as two narrow
-       columns with the headline squeezed and clipped. The column count is
-       asserted directly so that regression cannot come back unnoticed. */
-    const heroColsExpected = width <= 900 ? 1 : 2;
+    /* The hero is two columns on every width: the copy on the left and
+       the portrait on the right, at a size the screen can carry.
+
+       It used to collapse to one column below the tablet breakpoint, and
+       the portrait went below the copy — which put the photograph some
+       eight hundred pixels down the page, so on a phone the first
+       screen held no picture of the person at all. A later stylesheet
+       redefining .hero__grid can silently beat a media query in an
+       earlier one, which is how the phone layout ended up as two narrow
+       columns with the headline squeezed and clipped. The column count
+       is asserted directly so that regression cannot come back
+       unnoticed. */
+    const heroColsExpected = 2;
     const heroColsWrong = report.heroColCount !== heroColsExpected;
 
     const problems =

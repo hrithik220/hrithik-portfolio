@@ -35,15 +35,4 @@
   .hero__portrait:hover .portrait--tilt { transform: none; transition: none; }
 }
 
-/* ---------- The availability chip ---------- */
-.hero__status {
-  margin: 0;
-}
-.hero__status-dot {
-  width: .42rem;
-  height: .42rem;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
 .hero__role--text { margin-top: .35rem; }

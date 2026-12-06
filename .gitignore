@@ -40,6 +40,15 @@ verify-*.txt
 live-check.txt
 .dev-tools/lighthouse-*.json
 
+# Playwright
+#
+# The test results and the report are artefacts of a run, not of the
+# site. The tests themselves live in tests/ and are part of the
+# repository.
+test-results/
+playwright-report/
+blob-report/
+
 # Logs
 *.log
 npm-debug.log*

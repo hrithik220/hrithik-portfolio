@@ -121,7 +121,11 @@ const REQUIRED = [
   ['hero headline', 'Software Engineer.'],
   ['hero tagline', 'Full-Stack Developer'],
   ['bio', 'Computer Science & Engineering'],
-  ['open to opportunities', 'Open to opportunities'],
+  /* The hero pill "Open to opportunities · BRAC University" was removed
+     on purpose, so it is no longer a required string. The contact
+     section's "Open for collaboration" is a different line, and it is
+     still required. */
+  ['contact collaboration line', 'Open for collaboration'],
   ['hero stat live projects', '10+'],
   ['hero stat years', '5+'],
   ['hero stat stack', 'PHP'],
