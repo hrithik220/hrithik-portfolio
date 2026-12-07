@@ -562,26 +562,52 @@
      The fill width comes from `data-w` on the <em> inside each bar. The
      percentage is printed next to the label in the markup, so the value is
      readable even when this script never runs.
+
+     The fill is scaled rather than resized: `transform: scaleX()` is
+     animated on the compositor, so a bar filling costs no layout and no
+     paint on the main thread, which is what keeps the page at a full
+     frame rate while the section scrolls into view.
      ====================================================================== */
   var bars = $$('.bar');
 
-  function fillBar(bar) {
+  function fillBar(bar, index) {
     var fill = bar.querySelector('i > em');
     if (!fill) return;
     var pct = parseFloat(fill.getAttribute('data-w'));
     if (isNaN(pct)) return;
-    fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+
+    /* The value is capped at both ends so a bad attribute cannot push
+     * the fill outside the track. */
+    var value = Math.max(0, Math.min(100, pct));
+
+    /* A small stagger between the rows reads as one gesture rather
+     * than eleven separate ones. It is a delay, not a duration, so the
+     * last row still finishes well inside a second. */
+    var delay = Math.min(index || 0, 10) * 40;
+
+    if (reduceMotion) {
+      fill.style.transitionDelay = '0ms';
+      fill.style.transform = 'scaleX(' + (value / 100) + ')';
+      bar.classList.add('is-filled');
+      return;
+    }
+
+    fill.style.transitionDelay = delay + 'ms';
+    /* The scale is read from the attribute rather than written to a
+     * custom property, because a custom property would need a layout
+     * read to resolve and this runs inside a scroll callback. */
+    fill.style.transform = 'scaleX(' + (value / 100) + ')';
     bar.classList.add('is-filled');
   }
 
   if (bars.length) {
     if (!('IntersectionObserver' in window) || reduceMotion) {
-      bars.forEach(fillBar);
+      bars.forEach(function (bar, i) { fillBar(bar, i); });
     } else {
       var barObs = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
-          fillBar(entry.target);
+          fillBar(entry.target, bars.indexOf(entry.target));
           barObs.unobserve(entry.target);
         });
       }, { threshold: 0.4 });

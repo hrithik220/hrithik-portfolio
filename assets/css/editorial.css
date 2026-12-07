@@ -507,20 +507,44 @@
   border-bottom: 1px solid var(--rule);
 }
 
-/* ---------- The bars ----------------------------------------------------- */
-.bars {
-  display: grid;
-  gap: .95rem;
+/* ---------- The bars -----------------------------------------------------
+   The bars are compact rows: label on the left, percentage on the
+   right in mono, and a slim track underneath. The rows sit in a
+   two-column grid on a desktop and one column on a phone, and they are
+   grouped under small muted headings so eleven of them read as four
+   short lists rather than one long column.
+
+   The fill is a plain child element whose width is set by JavaScript
+   from the `data-w` attribute; without JavaScript the fill stays at
+   zero width and the number beside the label still carries the value,
+   so the section is fully readable either way. */
+.bars { display: grid; gap: .95rem; }
+
+/* The grouped grid of skill rows. */
+.bars--grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem 1.6rem;
 }
-/* The markup order is label, track, percentage:
-     <span>label</span><i><em data-w="88"></em></i><span>88%</span>
-   The label and the percentage share the first row; the track spans the
-   second. The track is the second child, so it is placed explicitly. */
+@media (max-width: 560px) {
+  .bars--grid { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+}
+
+.bar-group { min-width: 0; }
+.bar-group__label {
+  font-family: var(--mono);
+  font-size: .62rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  margin: 0 0 .5rem;
+}
+.bar-group__rows { display: grid; gap: .5rem; }
+
 .bar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: .3rem .9rem;
+  gap: .25rem .7rem;
 }
 .bar > span:first-child {
   grid-column: 1;
@@ -534,7 +558,7 @@
   grid-column: 2;
   grid-row: 1;
   font-family: var(--mono);
-  font-size: .74rem;
+  font-size: .72rem;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
   justify-self: end;
@@ -543,7 +567,7 @@
   grid-column: 1 / -1;
   grid-row: 2;
   display: block;
-  height: 6px;
+  height: 4px;
   border-radius: 999px;
   background: var(--surface-2);
   border: 1px solid var(--rule);
@@ -552,49 +576,112 @@
 .bar > i > em {
   display: block;
   height: 100%;
-  width: 0;
+  /* The fill is a full-width element that is scaled along its own
+     axis, rather than an element whose width is animated. A transform
+     is animated on the compositor, so a bar filling costs no layout and
+     no paint on the main thread. */
+  width: 100%;
   border-radius: inherit;
   background: var(--accent);
-  transition: width .9s var(--ease-out);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform .8s var(--ease-out);
 }
-/* Once the width has been applied, the fill no longer needs to animate — it
-   is already at its final value. */
-.bar.is-filled > i > em { transition: none; }
+/* Once the fill has been applied, the transform no longer needs to
+   animate — it is already at its final value. */
+.bar.is-filled > i > em { transition: none; transform: scaleX(1); }
 
-/* Without JavaScript the percentage is still shown, but the track would be
-   an empty pill, which reads as a broken control rather than a bar. The
-   track is hidden so the row reads as a plain labelled figure. */
+/* The row is the hover target on a desktop. The highlight is a colour
+   change only, so it costs nothing to paint. */
+@media (hover: hover) {
+  .bar:hover > span:first-child { color: var(--accent); }
+}
+
+/* Without JavaScript the percentage is still shown, but the track would
+   be an empty pill, which reads as a broken control rather than a bar.
+   The track is hidden so the row reads as a plain labelled figure. */
 .no-js .bar > i { display: none; }
 
-/* ---------- The subject chips -------------------------------------------- */
+/* ---------- The subject chips --------------------------------------------
+   Each group is a disclosure, so a phone shows one group at a time
+   instead of thirty chips in a column. Every chip stays in the
+   document, so find-in-page and a screen reader still reach it. */
 .subjects {
   display: grid;
-  gap: var(--s-4);
+  gap: .55rem;
 }
-.subjects__group { min-width: 0; }
+.subjects__group {
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
 .subjects__cat {
-  font-size: .78rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  font-size: .74rem;
   font-weight: 600;
-  letter-spacing: .04em;
+  letter-spacing: .05em;
   text-transform: uppercase;
-  color: var(--ink-3);
-  margin: 0 0 .6rem;
+  color: var(--ink-2);
+  margin: 0;
+  padding: .5rem .7rem;
+  cursor: pointer;
+  list-style: none;
 }
+.subjects__cat::-webkit-details-marker { display: none; }
+/* The marker is a drawn chevron rather than the platform's own, so it
+   reads the same in every browser. */
+.subjects__cat::after {
+  content: '';
+  width: .42rem;
+  height: .42rem;
+  border-right: 1.5px solid var(--ink-4);
+  border-bottom: 1.5px solid var(--ink-4);
+  transform: rotate(45deg) translateY(-.1rem);
+  transition: transform .2s var(--ease);
+}
+.subjects__group[open] > .subjects__cat::after {
+  transform: rotate(-135deg) translateY(-.14rem);
+}
+.subjects__group[open] > .subjects__cat { border-bottom: 1px solid var(--rule); }
+
+/* A closed disclosure keeps its content in the document but must not
+ * keep a box for it. Browsers hide the content of a closed disclosure
+ * without removing it from the layout, so the hidden chips report a
+ * rectangle that sits on top of whatever follows the group — which is
+ * what made the subject chips appear to overlap the next group's
+ * heading, even though nothing was painted there.
+ *
+ * `content-visibility: hidden` on the chips removes their box while
+ * leaving them in the document, so find-in-page and a screen reader
+ * still reach them. The rule is written with the group class in front
+ * of the item class so it wins over the `display: inline-flex` above. */
+.subjects__group > .subjects__items > span {
+  content-visibility: hidden;
+}
+.subjects__group[open] > .subjects__items > span {
+  content-visibility: visible;
+}
+
 .subjects__items {
   display: flex;
   flex-wrap: wrap;
-  gap: .4rem .45rem;
+  gap: .35rem .4rem;
+  padding: .6rem .7rem .7rem;
 }
 .subjects__items > span {
   display: inline-flex;
   align-items: center;
-  font-size: .84rem;
-  line-height: 1.35;
+  font-size: .78rem;
+  line-height: 1.3;
   color: var(--ink-2);
-  padding: .3rem .58rem;
+  padding: .26rem .5rem;
   border: 1px solid var(--rule);
   border-radius: var(--radius);
-  background: var(--surface-2);
+  background: var(--surface);
   max-width: 100%;
   overflow-wrap: anywhere;
 }

@@ -52,7 +52,8 @@ module.exports = defineConfig({
     /* ---- WebKit, on the phone profiles ---- */
     ...IPHONE_PROFILES.map((profile) => ({
       name: `webkit-${profile.name}`,
-      testMatch: /(carousel|hero)\..*\.spec\.js|capitals\.spec\.js/,
+      testMatch:
+        /(carousel|hero|skills|projects)\..*\.spec\.js|capitals\.spec\.js/,
       use: {
         browserName: 'webkit',
         viewport: profile.viewport,
@@ -66,7 +67,8 @@ module.exports = defineConfig({
     /* ---- Edge, on the desktop ---- */
     {
       name: 'edge-desktop',
-      testMatch: /desktop\..*\.spec\.js|capitals\.spec\.js/,
+      testMatch:
+        /desktop\..*\.spec\.js|capitals\.spec\.js|skills\.spec\.js|projects\.spec\.js/,
       use: {
         browserName: 'chromium',
         channel: 'msedge',
@@ -78,7 +80,8 @@ module.exports = defineConfig({
     },
     {
       name: 'edge-laptop',
-      testMatch: /desktop\..*\.spec\.js|capitals\.spec\.js/,
+      testMatch:
+        /desktop\..*\.spec\.js|capitals\.spec\.js|skills\.spec\.js|projects\.spec\.js/,
       use: {
         browserName: 'chromium',
         channel: 'msedge',
