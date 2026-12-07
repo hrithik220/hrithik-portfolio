@@ -32,7 +32,8 @@ module.exports = defineConfig({
   projects: [
     {
       name: 'live-webkit-iphone12',
-      testMatch: /(carousel|hero)\..*\.spec\.js|capitals\.spec\.js/,
+      testMatch:
+        /(carousel|hero)\..*\.spec\.js|capitals\.spec\.js|skills\.spec\.js|projects\.spec\.js/,
       use: {
         browserName: 'webkit',
         viewport: { width: 390, height: 844 },
@@ -44,7 +45,8 @@ module.exports = defineConfig({
     },
     {
       name: 'live-edge-laptop',
-      testMatch: /desktop\..*\.spec\.js|capitals\.spec\.js/,
+      testMatch:
+        /desktop\..*\.spec\.js|capitals\.spec\.js|skills\.spec\.js|projects\.spec\.js/,
       use: {
         browserName: 'chromium',
         channel: 'msedge',
