@@ -532,8 +532,11 @@
 .bar-group { min-width: 0; }
 .bar-group__label {
   font-family: var(--mono);
-  font-size: .62rem;
-  letter-spacing: .14em;
+  /* The group label was .62rem, which is under 10px on a phone and
+     hard to read. It is a caption, so it stays small, but it keeps a
+     readable size now. */
+  font-size: .69rem;
+  letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--ink-4);
   margin: 0 0 .5rem;

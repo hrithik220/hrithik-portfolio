@@ -53,7 +53,7 @@ module.exports = defineConfig({
     ...IPHONE_PROFILES.map((profile) => ({
       name: `webkit-${profile.name}`,
       testMatch:
-        /(carousel|hero|skills|projects)\..*\.spec\.js|capitals\.spec\.js/,
+        /(carousel|hero|skills|projects)\..*\.spec\.js|capitals\.spec\.js|carousel\.mobile\.spec\.js/,
       use: {
         browserName: 'webkit',
         viewport: profile.viewport,

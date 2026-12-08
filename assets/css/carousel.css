@@ -468,6 +468,201 @@
   .pcard__text { min-height: 0; }
 }
 
+/* ---------- Phones: one card in focus ----------
+   The bug this fixes
+   ------------------
+   On a phone the deck is a scrolling flex row (the rule above). A flex
+   item may shrink below the width it asks for, and the default is
+   `flex-shrink: 1`. Six cards that each ask for 22rem inside a 390px
+   scroller therefore got squeezed to about 170px each so that they
+   "fit", instead of overflowing and scrolling.
+
+   That is why a phone showed two narrow cards side by side, with the
+   description breaking after two or three words, the screenshot
+   cropped to a strip, and the stack line wrapping over four lines.
+
+   The desktop deck never hit this: there the cards are absolutely
+   positioned, so they are not flex items at all and nothing can shrink
+   them. The fix therefore only has to apply to the scrolling deck, and
+   it does not touch the 3D layout in any way.
+
+   `flex: 0 0 auto` lets each card keep the width it asks for and lets
+   the track overflow, which is what turns the row back into a scroller.
+   The card width is set explicitly below so the deck is the same on
+   every phone.
+
+   Everything in this block is scoped to `max-width: 700px`, so the
+   desktop and tablet-landscape deck is untouched. */
+@media (max-width: 700px) {
+  /* The cards must keep their own width. Without this the flex layout
+     compresses the whole deck. */
+  .carousel__card {
+    flex: 0 0 auto;
+    /* One card is the focus: 84% of the viewport, capped so it does
+       not become a wide slab on a large phone, with the next card
+       peeking at the right edge. */
+    width: min(84vw, 360px);
+  }
+
+  /* The track centres the first and the last card, so the focused card
+     sits in the middle of the screen with an even amount of space on
+     either side. The padding is the space one card takes on each side,
+     which is what `scroll-snap-align: center` measures against. */
+  .carousel__stage {
+    gap: 12px;
+    padding-inline: calc((100vw - min(84vw, 360px)) / 2);
+  }
+
+  /* No 3D on a phone. The tilt and the scale are what made the deck
+     feel like a tilted object on a screen too small to read it, and a
+     scaled card sits off-centre against its own snap position. */
+  .carousel__card,
+  .carousel__card[data-active='true'] {
+    transform: none;
+    perspective: none;
+  }
+
+  /* Flat cards, all the same height, so the row reads as one tidy
+     strip. The track is a flex row, so `align-items: stretch` gives
+     every card the height of the tallest one in the row. The card is
+     itself a flex column, so the body grows and the action row is
+     pushed to the bottom of every card. */
+  .carousel__stage {
+    align-items: stretch;
+  }
+  .carousel__card {
+    display: flex;
+    flex-direction: column;
+  }
+  .carousel__card .pcard {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+  }
+  .carousel__card .pcard__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+  }
+  /* The description takes the slack, so the action row ends up at the
+     bottom of every card rather than floating under a short text. */
+  .carousel__card .pcard__text {
+    flex: 1 1 auto;
+  }
+
+  /* The screenshot is a fixed 16:10 window across the full card, so
+     every card in the strip has the same silhouette. */
+  .pcard__visual {
+    aspect-ratio: 16 / 10;
+  }
+
+  /* Tighter padding keeps the card compact now that it is the focus of
+     the screen rather than one of six. */
+  .pcard__body {
+    padding: 16px;
+    gap: .5rem;
+  }
+
+  /* The "Project 01" label and the Live pill are a small caption row,
+     not headings. */
+  .pcard__top .phase {
+    font-size: 11px;
+    letter-spacing: .06em;
+    line-height: 1.4;
+  }
+  .pcard__top .chip-glass {
+    height: 24px;
+    padding: 0 .6rem;
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+
+  /* The title is a card title, not a page heading. Two lines at most,
+     so one long project name cannot push the description down. */
+  .pcard__title {
+    font-size: 22px;
+    line-height: 1.2;
+  }
+
+  /* The stack line is a caption. The desktop tracking is wide enough
+     that the four tags of a card wrapped over four lines on a phone,
+     so the tracking is tightened and the size reduced. */
+  .pcard__kind {
+    font-size: 11px;
+    letter-spacing: .04em;
+    line-height: 1.45;
+  }
+
+  /* The description is the thing the visitor came for, so it is set
+     at a readable size and shown in full. */
+  .pcard__text {
+    font-size: 14.5px;
+    line-height: 1.55;
+    min-height: 0;
+  }
+
+  /* The two actions sit on one row when they fit and wrap with equal
+     widths when they do not. */
+  .pcard__foot {
+    gap: .5rem;
+  }
+  .pcard__foot .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+    font-size: 14px;
+    justify-content: center;
+  }
+
+  /* The arrows and the dots stay on one row. The controls row wraps by
+     default, which on a narrow phone pushed the "next" arrow onto a
+     second line below the dots, away from the "previous" arrow. */
+  .carousel__controls {
+    flex-wrap: nowrap;
+    gap: .35rem;
+  }
+
+  /* The dots row never overlaps the arrows. It is allowed to scroll if
+     the dots are ever too many for the width, but it keeps its own
+     scrollbar hidden so it still reads as one row. */
+  .carousel__dots {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .carousel__dots::-webkit-scrollbar { display: none; }
+  /* A dot is a tap target, so it keeps the 44px width it has on the
+     desktop even though the rule below narrows it on a small phone.
+     The dots row scrolls rather than pushing the arrows off the row. */
+  .carousel__dot {
+    flex: 0 0 auto;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  /* On a narrow phone six 44px dots do not fit between the two arrows.
+     The dot keeps its 44px height, so the tap target is still a full
+     44px tall, but its width shrinks and the visible dot inside it
+     stays the same size, so all six dots stay reachable without the
+     row having to scroll.
+
+     The dots row is the flexible part of the controls row, so the
+     width is worked out from what the row has left: the viewport,
+     less the two 44px arrows and the gaps. Six dots share what is
+     left, so they fit at any phone width. */
+  @media (max-width: 430px) {
+    .carousel__dot {
+      width: clamp(1.55rem, calc((100vw - 8.4rem) / 6), 2.75rem);
+    }
+    .carousel__dots {
+      gap: 0;
+      margin-inline: 0;
+    }
+  }
+}
+
 /* ---------- Reduced motion ----------
    No tilting, no sliding. The deck becomes a plain horizontal list that
    the visitor scrolls, and the active card still gets its emphasis. */

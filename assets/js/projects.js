@@ -29,72 +29,55 @@
       title: 'Blood Lagbe',
       stack: 'Laravel · PostgreSQL · Blade · Tailwind CSS',
       card:
-        'A blood donation network for Bangladesh that connects people who need blood ' +
-        'urgently with nearby donors, matched by blood group and district.',
+        'Blood donation network for Bangladesh that matches donors by blood group and district.',
       entry:
-        'A blood donation network for Bangladesh that connects people who need blood ' +
-        'urgently with nearby donors. Built end-to-end on Laravel with a PostgreSQL ' +
-        'datastore and a Tailwind interface.',
+        'Blood donation network for Bangladesh, connecting people who need blood urgently ' +
+        'with nearby donors.',
     },
     {
       key: 'hridayu',
       title: 'Hridayu',
       stack: 'React · TensorFlow · Grad-CAM · PostgreSQL',
       card:
-        'An AI-assisted cardiac screening and specialist-referral platform for Bangladesh, ' +
-        'built on my thesis model for cardiac MRI, with Grad-CAM explainability.',
+        'AI-assisted cardiac screening and specialist-referral platform, built on my thesis model.',
       entry:
-        'An AI-assisted cardiac screening and referral platform for Bangladesh, built on my ' +
-        'thesis. A clinic uploads an MRI series; the model returns a prediction, a ' +
-        'confidence score and a Grad-CAM heatmap, and the case is triaged.',
+        'AI-assisted cardiac screening and referral platform for Bangladesh, built on my thesis.',
     },
     {
       key: 'ominelle',
       title: 'Ominelle',
       stack: 'HTML · CSS · JavaScript · E-commerce',
       card:
-        'A production e-commerce platform for a jewellery brand, with a product catalogue, ' +
-        'cart state and a working checkout flow.',
+        'Production e-commerce platform for a jewellery brand, with catalogue, cart and checkout.',
       entry:
-        'A production e-commerce platform for a jewellery brand, with a responsive product ' +
-        'catalogue, structured product pages and a customer-facing ordering flow. A real ' +
-        'storefront, not a catalogue demo.',
+        'Production e-commerce platform for a jewellery brand: catalogue, product pages and checkout.',
     },
     {
       key: 'studymate',
       title: 'StudyMate+',
       stack: 'React · Tailwind CSS · JavaScript · AI',
       card:
-        'A study companion that turns notes into AI-generated flashcards, builds quizzes and ' +
-        'times focus sessions, so revision stays in one place.',
+        'Study companion with AI flashcards, interactive quizzes and a focus timer.',
       entry:
-        'A study companion that turns notes into AI-generated flashcards, builds interactive ' +
-        'quizzes from material and includes a focus timer, so revision sessions stay in ' +
-        'one tool.',
+        'Study companion with AI-generated flashcards, interactive quizzes and a focus timer.',
     },
     {
       key: 'text-to-handwritten',
       title: 'Text to Handwritten',
       stack: 'JavaScript · Canvas · CSS · Web fonts',
       card:
-        'Converts typed text into realistic handwritten page images, with custom handwriting ' +
-        'fonts, ink colours and paper styles, rendered to canvas.',
+        'Converts typed text into realistic handwriting-style notes.',
       entry:
-        'Converts typed text into realistic handwritten page images. Supports custom ' +
-        'handwriting fonts, ink colours and paper styles, rendered to canvas as a page ' +
-        'image rather than styled text.',
+        'Converts typed text into realistic handwriting-style notes, with custom fonts and paper styles.',
     },
     {
       key: 'avengers',
       title: 'Avengers Health Monitor',
       stack: 'HTML · CSS · JavaScript · Charting',
       card:
-        'A superhero-themed health monitoring app with interactive tracking and live ' +
-        'interface updates, built around a tracker for everyday health metrics.',
+        'Superhero-themed health monitoring app with interactive tracking and live UI updates.',
       entry:
-        'A superhero-themed health monitoring app with interactive tracking and real-time ' +
-        'interface updates, built as a front-end exercise in live state management and ' +
-        'responsive visualisation.',
+        'Superhero-themed health monitoring app with interactive tracking and live UI updates.',
     },
   ];
 

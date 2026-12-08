@@ -22,8 +22,11 @@ function countWords(text) {
  * fact each — a name, what it does, how it is built and what it is
  * for — so they are checked against a wider band and reported
  * separately. */
-const CARD_BAND = [18, 25];
-const ENTRY_BAND = [20, 40];
+/* The copy is now one short sentence per project: "what it is and who it
+   is for", with no filler. The band is deliberately wide at the bottom
+   so a sentence is still allowed to be a little longer than the rest. */
+const CARD_BAND = [5, 22];
+const ENTRY_BAND = [5, 22];
 
 (async () => {
   const browser = await puppeteer.launch({

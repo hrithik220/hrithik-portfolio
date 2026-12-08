@@ -2000,8 +2000,10 @@ html[data-theme='dark'] .form__msg.err { color: #ff8f8f; }
 .bar-group { min-width: 0; }
 .bar-group__label {
   font-family: var(--mono);
-  font-size: .62rem;
-  letter-spacing: .14em;
+  
+
+  font-size: .69rem;
+  letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--ink-4);
   margin: 0 0 .5rem;
@@ -2671,6 +2673,157 @@ body > * { position: relative; z-index: 1; }
   
 
   .pcard__text { min-height: 0; }
+}
+
+@media (max-width: 700px) {
+  
+
+  .carousel__card {
+    flex: 0 0 auto;
+    
+
+    width: min(84vw, 360px);
+  }
+
+  
+
+  .carousel__stage {
+    gap: 12px;
+    padding-inline: calc((100vw - min(84vw, 360px)) / 2);
+  }
+
+  
+
+  .carousel__card,
+  .carousel__card[data-active='true'] {
+    transform: none;
+    perspective: none;
+  }
+
+  
+
+  .carousel__stage {
+    align-items: stretch;
+  }
+  .carousel__card {
+    display: flex;
+    flex-direction: column;
+  }
+  .carousel__card .pcard {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+  }
+  .carousel__card .pcard__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+  }
+  
+
+  .carousel__card .pcard__text {
+    flex: 1 1 auto;
+  }
+
+  
+
+  .pcard__visual {
+    aspect-ratio: 16 / 10;
+  }
+
+  
+
+  .pcard__body {
+    padding: 16px;
+    gap: .5rem;
+  }
+
+  
+
+  .pcard__top .phase {
+    font-size: 11px;
+    letter-spacing: .06em;
+    line-height: 1.4;
+  }
+  .pcard__top .chip-glass {
+    height: 24px;
+    padding: 0 .6rem;
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+
+  
+
+  .pcard__title {
+    font-size: 22px;
+    line-height: 1.2;
+  }
+
+  
+
+  .pcard__kind {
+    font-size: 11px;
+    letter-spacing: .04em;
+    line-height: 1.45;
+  }
+
+  
+
+  .pcard__text {
+    font-size: 14.5px;
+    line-height: 1.55;
+    min-height: 0;
+  }
+
+  
+
+  .pcard__foot {
+    gap: .5rem;
+  }
+  .pcard__foot .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+    font-size: 14px;
+    justify-content: center;
+  }
+
+  
+
+  .carousel__controls {
+    flex-wrap: nowrap;
+    gap: .35rem;
+  }
+
+  
+
+  .carousel__dots {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .carousel__dots::-webkit-scrollbar { display: none; }
+  
+
+  .carousel__dot {
+    flex: 0 0 auto;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  
+
+  @media (max-width: 430px) {
+    .carousel__dot {
+      width: clamp(1.55rem, calc((100vw - 8.4rem) / 6), 2.75rem);
+    }
+    .carousel__dots {
+      gap: 0;
+      margin-inline: 0;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

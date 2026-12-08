@@ -158,8 +158,8 @@ test.describe('the project facts', () => {
 
     expect(lengths.length).toBe(PROJECTS.length);
     for (const l of lengths) {
-      expect(l.words, 'a card description is at least 18 words').toBeGreaterThanOrEqual(18);
-      expect(l.words, 'a card description is at most 25 words').toBeLessThanOrEqual(25);
+      expect(l.words, 'a card description is at least 5 words').toBeGreaterThanOrEqual(5);
+      expect(l.words, 'a card description is at most 22 words').toBeLessThanOrEqual(22);
     }
   });
 
@@ -176,9 +176,36 @@ test.describe('the project facts', () => {
 
     expect(lengths.length).toBe(PROJECTS.length);
     for (const l of lengths) {
-      expect(l.words, 'an entry description is at least 20 words').toBeGreaterThanOrEqual(20);
-      expect(l.words, 'an entry description is at most 40 words').toBeLessThanOrEqual(40);
+      expect(l.words, 'an entry description is at least 5 words').toBeGreaterThanOrEqual(5);
+      expect(l.words, 'an entry description is at most 22 words').toBeLessThanOrEqual(22);
     }
+  });
+
+  test('the catalogue project descriptions are short enough to scan on a phone', async ({
+    page,
+  }) => {
+    const lengths = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('.project__desc')).map((el) => ({
+        words: el.textContent.trim().split(/\s+/).filter(Boolean).length,
+      }))
+    );
+
+    expect(lengths.length, 'the catalogue has project descriptions').toBeGreaterThan(0);
+    for (const l of lengths) {
+      expect(l.words, 'a catalogue description is at least 5 words').toBeGreaterThanOrEqual(5);
+      expect(l.words, 'a catalogue description is at most 22 words').toBeLessThanOrEqual(22);
+    }
+  });
+
+  test('the about text is short enough to skim', async ({ page }) => {
+    const words = await page.evaluate(() => {
+      const prose = document.querySelector('.about__prose');
+      if (!prose) return -1;
+      return prose.textContent.trim().split(/\s+/).filter(Boolean).length;
+    });
+
+    expect(words, 'the about prose is there').toBeGreaterThan(0);
+    expect(words, `the about text is ${words} words`).toBeLessThanOrEqual(90);
   });
 
   test('the descriptions are not cut off on a phone', async ({ page }) => {
