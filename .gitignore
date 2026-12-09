@@ -10,6 +10,8 @@ shots/
 .dev-tools/*-out.txt
 .dev-tools/verify-run.txt
 .dev-tools/verify-full.txt
+.dev-tools/landscape-*.txt
+.dev-tools/showcase-layout.txt
 .dev-tools/server.err
 .dev-tools/trace*.json
 .vercel/

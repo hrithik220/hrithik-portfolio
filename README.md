@@ -15,7 +15,7 @@ index.html              markup for every section
 index.legacy.html.bak   the original page, kept for content comparison
 assets/
   css/styles.css        design system: tokens, layout, components, motion, responsive rules
-  css/showcase.css      product showcases: browser frames, phone mockups, layered compositions
+  css/showcase.css      product showcases: browser frames and their landscape screenshots
   css/editorial.css     editorial layouts: hero proof band, about, skills index, contact panel
   css/background.css    the ambience layer: a faint monochrome dot grid and a single-hue vignette
   css/space.css         the cinematic space layer: starfield canvas, eclipse halo, glass surfaces
@@ -148,8 +148,8 @@ index of the six deployments, not a replacement for their write-ups.
 ## Projects
 
 The six projects with a live deployment are presented twice: as the 3D deck above and
-as editorial product showcases — browser frames, phone mockups and layered compositions
-built from screenshots captured from the running sites — each row using a different
+as editorial product showcases — browser frames, each holding one landscape screenshot
+captured from the running site at a 16:10 ratio — each row using a different
 arrangement so the section reads as a curated product set rather than a uniform card
 grid. The remaining eight source-only projects stay as refined catalogue cards below
 them.

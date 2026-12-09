@@ -5,6 +5,21 @@
 const fs = require('fs');
 const path = require('path');
 
+/* RETIRED. This script still carries the old markup: a phone mockup
+   beside each browser frame, and a second landscape screen layered
+   behind it. Both were removed from the site, so running this script
+   would put the phone frames and the layered compositions straight
+   back into index.html.
+
+   index.html is the source of truth for the showcase now. If the
+   entries ever need rebuilding, edit index.html directly. */
+console.error(
+  'build-showcase.js is retired: it still carries the removed phone ' +
+    'frames and layered compositions.\n' +
+    'Edit index.html directly - running this would restore them.'
+);
+process.exit(1);
+
 const FILE = path.resolve(__dirname, '..', 'index.html');
 const START = '<!-- ==== SHOWCASE:START ==== -->';
 const END = '<!-- ==== SHOWCASE:END ==== -->';
