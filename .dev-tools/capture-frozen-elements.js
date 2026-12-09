@@ -45,12 +45,13 @@ const ELEMENTS = [
   { id: 'hero-portrait', selector: '.hero__portrait', expect: false },
   { id: 'hero-socials', selector: '.hero .socials', expect: false },
 
-  /* About. The prose was shortened, so it is expected to differ; the
-   * statement, the proof row and the link must not. */
-  { id: 'about', selector: '#about', expect: false },
+  /* About. Two paragraphs were removed, so the section, the prose column
+   * and the grid are all shorter and are expected to differ. The italic
+   * statement itself is untouched and must not change. */
+  { id: 'about', selector: '#about', expect: true },
   { id: 'about-statement', selector: '#about .about__statement', expect: false },
   { id: 'about-prose', selector: '#about .about__prose', expect: true },
-  { id: 'about-grid', selector: '#about .about__grid', expect: false },
+  { id: 'about-grid', selector: '#about .about__grid', expect: true },
 
   /* Projects. The lead and the descriptions were shortened, so the
    * copy is expected to differ; the card frames, the stack tags and
